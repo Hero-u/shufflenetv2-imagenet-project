@@ -1,0 +1,38 @@
+experiment:
+  id: E4
+  member: "全组集成(可选)"
+  name: "ShuffleNetV2 x1.0 + SE + Label Smoothing + ResNet-50 KD"
+  change_description: "三合一组合（可选收尾）：叠加三位成员验证有效的正向改动，检验可叠加性（若 ECA 优于 SE 可将 attention_type 改为 eca）"
+
+model:
+  arch: shufflenet_v2_x1_0
+  num_classes: 1000
+  attention_type: se
+  attention_stages: [stage2, stage3, stage4]
+  se_reduction: 8
+  dropout: 0.0
+
+train:
+  epochs: 90
+  batch_size: 256
+  img_size: 224
+  seed: 42
+  lr: 0.2
+  momentum: 0.9
+  weight_decay: 4.0e-5
+  warmup_epochs: 5
+  nesterov: false
+
+augmentation:
+  color_jitter: 0.0
+  random_erasing: 0.0
+  mixup_alpha: 0.0
+
+loss:
+  label_smoothing: 0.1
+
+kd:
+  enabled: true
+  teacher: resnet50
+  temperature: 4.0
+  alpha: 0.5

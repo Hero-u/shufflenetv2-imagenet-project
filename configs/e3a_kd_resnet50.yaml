@@ -1,0 +1,38 @@
+experiment:
+  id: E3a
+  member: "成员 C"
+  name: "ShuffleNetV2 x1.0 + ResNet-50 Logits KD (T=4, a=0.5)"
+  change_description: "仅引入冻结预训练 ResNet-50 教师做 Logits KL 知识蒸馏 (T=4.0, alpha=0.5)，推理阶段 0 额外开销"
+
+model:
+  arch: shufflenet_v2_x1_0
+  num_classes: 1000
+  attention_type: none
+  attention_stages: []
+  se_reduction: 8
+  dropout: 0.0
+
+train:
+  epochs: 90
+  batch_size: 256
+  img_size: 224
+  seed: 42
+  lr: 0.2
+  momentum: 0.9
+  weight_decay: 4.0e-5
+  warmup_epochs: 5
+  nesterov: false
+
+augmentation:
+  color_jitter: 0.0
+  random_erasing: 0.0
+  mixup_alpha: 0.0
+
+loss:
+  label_smoothing: 0.0
+
+kd:
+  enabled: true
+  teacher: resnet50
+  temperature: 4.0
+  alpha: 0.5

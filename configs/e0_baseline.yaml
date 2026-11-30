@@ -1,0 +1,38 @@
+experiment:
+  id: E0
+  member: "全组共享基线"
+  name: "ShuffleNetV2 x1.0 Baseline"
+  change_description: "标准 torchvision ShuffleNetV2 x1.0 从头训练（无额外注意力、无平滑、无蒸馏）"
+
+model:
+  arch: shufflenet_v2_x1_0
+  num_classes: 1000
+  attention_type: none
+  attention_stages: []
+  se_reduction: 8
+  dropout: 0.0
+
+train:
+  epochs: 90
+  batch_size: 256
+  img_size: 224
+  seed: 42
+  lr: 0.2
+  momentum: 0.9
+  weight_decay: 4.0e-5
+  warmup_epochs: 5
+  nesterov: false
+
+augmentation:
+  color_jitter: 0.0
+  random_erasing: 0.0
+  mixup_alpha: 0.0
+
+loss:
+  label_smoothing: 0.0
+
+kd:
+  enabled: false
+  teacher: resnet50
+  temperature: 4.0
+  alpha: 0.5
