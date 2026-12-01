@@ -1,6 +1,6 @@
 # `configs/` 实验配置文件说明
 
-本目录存放所有受控实验与消融实验的 YAML 配置文件。全组通过切换 `--config configs/<文件名>.yaml` 保证**每次只改变一个主要因素**，其余超参（90 epoch、Batch Size 256、SGD lr=0.2、momentum=0.9、weight_decay=4e-5、CosineAnnealingLR + 5 epoch warmup、seed=42、输入 224×224）完全一致。
+本目录存放所有受控实验与消融实验的 YAML 配置文件。全组通过切换 `--config configs/<文件名>.yaml` 保证**每次只改变一个主要因素**，其余超参（60 epoch、Batch Size 256、SGD lr=0.2、momentum=0.9、weight_decay=4e-5、CosineAnnealingLR + 3 epoch warmup、分段验证 `val_freq=5` / 最后 10 轮每轮验证、seed=42、输入 224×224）完全一致。
 
 ---
 

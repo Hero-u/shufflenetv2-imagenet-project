@@ -28,7 +28,7 @@
 | **训练集** | ImageNet-1K **20% 分层子集**（固定 `seed=42`，每类 256 张，共 **256,000 张**） | 由仓库 `dataset/splits/train_20pct.txt` 锁死，三端字节级一致 |
 | **验证集** | ImageNet-1K **完整验证集（50,000 张，1,000 类）** | 全部正式结果与消融均在完整 5 万张验证集报告 Top-1 & Top-5 |
 | **输入预处理** | 训练：`RandomResizedCrop(224)` + `RandomHorizontalFlip` + ImageNet Normalize<br>验证：`Resize(256)` + `CenterCrop(224)` + ImageNet Normalize | 与 `torchvision` 官方评估协议严格一致 |
-| **基础训练配方** | `Epochs = 90`，`Batch Size = 256`，`SGD (momentum=0.9, lr=0.2, wd=4e-5)`，`CosineAnnealingLR` + `5 epoch linear warmup`，`AMP fp16`，`seed = 42` | 贴合 ShuffleNetV2 原论文小 weight decay（4e-5）最佳实践；单次运行约 1–1.5h (A100) / 1.5–2h (5070 Ti) / 3.5–4h (Kaggle T4×2) |
+| **基础训练配方** | `Epochs = 60`，`Batch Size = 256`，`SGD (momentum=0.9, lr=0.2, wd=4e-5)`，`CosineAnnealingLR` + `3 epoch linear warmup`，`AMP fp16` + `channels_last`，分段验证（前 50 轮每 5 轮验一次、后 10 轮每轮验），`seed = 42` | 贴合 ShuffleNetV2 原论文小 weight decay（4e-5）最佳实践，60 轮共 60,000 次 SGD 更新；单次运行约 1.2–1.8h (5070 Ti) / 1.5–2.3h (Colab A100) / 4.5–6.5h (Kaggle T4×2) |
 | **汇报指标** | Top-1 Accuracy（主指标）、Top-5 Accuracy、Params (M)、GFLOPs、训练时长、GPU、Git Commit Hash | 由 `train.py` 与 `eval.py` 自动记录至 `records/experiment_log.csv` |
 
 ---
@@ -40,7 +40,7 @@
 | 实验编号 | 负责角色 | 所属方向 | 单一改动说明（相对 E0） | 预期效果与分析价值 | 配置文件 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Sanity** | 全组共享 | 管线核验 | 仅评估官方预训练权重（不作对照基线） | 验证 50k 验证集 Top-1 ≈ 69.36%，证明评估零 Bug | `eval.py --official-sanity-check` |
-| **E0** | 统筹/基线 | Baseline | `ShuffleNetV2 x1.0` 从头训练 90 epoch | 全组唯一受控对照基线（预期 Top-1 ~48%–54%） | `configs/e0_baseline.yaml` |
+| **E0** | 统筹/基线 | Baseline | `ShuffleNetV2 x1.0` 从头训练 60 epoch | 全组唯一受控对照基线（预期 Top-1 ~46%–52%） | `configs/e0_baseline.yaml` |
 | **E1a** | **成员 A** | 方向 D：特征表达 | 在 Stages 2–4 所有 block 后加入 **SE 通道注意力**（`reduction=8`） | 仅增 ~0.34M 参数、几乎零 FLOPs，增强跨通道重标定 | `configs/e1a_se_all.yaml` |
 | **E1b** | **成员 A** | 方向 D 消融 | 改用无降维超轻量 **ECA 注意力**（全网仅增 **72 个参数**！）或仅 Stage 4 加 SE（`e1c`） | 消融注意力参数开销与插入位置，量化“参数-精度”权衡 | `configs/e1b_eca_ablation.yaml` |
 | **E2a** | **成员 B** | 方向 A/B：正则与增强 | 交叉熵引入 **Label Smoothing（ε=0.1）** | 缓解每类 256 张图时的过拟合，提升泛化与校准度 | `configs/e2a_label_smoothing.yaml` |
@@ -59,9 +59,9 @@
 
 | 角色 | 推荐认领设备 | 负责实验 | 单次耗时预估 | 需负责的工程/文档任务 | 交叉复现对象 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **成员 A（结构改进负责人）** | **Colab Pro** 或 **5070 Ti** | `E0`（或与成员 C 协定）+ `E1a` + `E1b` | A100 ~1.2h/组<br>5070 Ti ~1.8h/组 | 维护 `src/models/`、汇报“选型与基线复现 + 通道注意力改进” | 独立复现评估 **成员 C** 的模型 |
-| **成员 B（正则与增强负责人）** | **Kaggle 免费 T4×2**（计算最轻、无教师开销） | `E2a` + `E2b` | Kaggle T4×2 ~3.5–4h/组（总计 ~8h，远低于 30h/周限额） | 维护 `src/losses.py` 中 LS/Mixup、撰写**负结果/欠拟合深度分析**与训练曲线对比 | 独立复现评估 **成员 A** 的模型 |
-| **成员 C（知识蒸馏负责人）** | **本地 RTX 5070 Ti**（无时长限制、本地零费用，最适合带教师前向的 KD） | `E3a` + `E3b` +（可选 `E4`） | 5070 Ti ~2.5h/组（含 ResNet-50 教师前向） | 维护 KD 蒸馏模块、主导“参数/FLOPs vs 精度”总结与最终集成实验 | 独立复现评估 **成员 B** 的模型 |
+| **成员 A（结构改进负责人）** | **Colab Pro** 或 **5070 Ti** | `E0`（或与成员 C 协定）+ `E1a` + `E1b` | 5070 Ti ~1.2–1.8h/组<br>Colab A100 ~1.5–2.3h/组 | 维护 `src/models/`、汇报“选型与基线复现 + 通道注意力改进” | 独立复现评估 **成员 C** 的模型 |
+| **成员 B（正则与增强负责人）** | **Kaggle 免费 T4×2**（计算最轻、无教师开销） | `E2a` + `E2b` | Kaggle T4×2 ~4.5–6.5h/组（单次稳完无需续训，总计 ~10–13h，远低于 30h/周限额） | 维护 `src/losses.py` 中 LS/Mixup、撰写**负结果/欠拟合深度分析**与训练曲线对比 | 独立复现评估 **成员 A** 的模型 |
+| **成员 C（知识蒸馏负责人）** | **本地 RTX 5070 Ti**（无时长限制、本地零费用，最适合带教师前向的 KD） | `E3a` + `E3b` +（可选 `E4`） | 5070 Ti ~1.8–2.5h/组（含 ResNet-50 教师前向） | 维护 KD 蒸馏模块、主导“参数/FLOPs vs 精度”总结与最终集成实验 | 独立复现评估 **成员 B** 的模型 |
 
 ---
 
@@ -86,7 +86,7 @@
 | 阶段 | 核心目标 | 交付标志 |
 | :--- | :--- | :--- |
 | **第 1 阶段（2–3 天）** | 团队开会认领 A/B/C → 建 GitHub 仓库推入本骨架（含已锁死 `dataset/splits/`）→ 在 **Colab Pro** 运行 `01_colab_pack_and_sanity_check.ipynb` 完成官方基模 Top-1 校验与 6 个 `.tar` 打包存 Google Drive | Colab 实测官方 ShuffleNetV2 x1.0 在 50k 验证集上 Top-1 ≈ 69.36%，Drive 存好 `val.tar` + `train_00..04.tar`（~33GB） |
-| **第 2 阶段（3–4 天）** | 跑通全组统一基线 **`E0`**（90 epoch）并记录首个正式 `commit hash` 与训练曲线 | `records/experiment_log.csv` 写入 E0 完整指标，权重上传共享盘 |
+| **第 2 阶段（3–4 天）** | 跑通全组统一基线 **`E0`**（60 epoch）并记录首个正式 `commit hash` 与训练曲线 | `records/experiment_log.csv` 写入 E0 完整指标，权重上传共享盘 |
 | **第 3 阶段（5–7 天）** | 三人并行在各自 Git 分支完成主改进 + 消融（`E1a/E1b`, `E2a/E2b`, `E3a/E3b`）并合并 PR | 7 组必做实验全部落表，含各自真实 `commit hash` 与训练历史 |
 | **第 4 阶段（3–4 天）** | 循环交叉复现评估（A 验 C、B 验 A、C 验 B）+ 可选跑 `E4` 三合一实验 + 用 `scripts/plot_results.py` 出图 | `docs/TEAM_ROLES_AND_CROSS_EVAL.md` 填满真实互验数据，图表全部生成 |
 | **第 5 阶段（3–4 天）** | 按 `docs/REPORT_OUTLINE.md` 撰写结果分析文档 + 制作 10 分钟汇报 PPT 并掐表排练 2 遍 | 打包代码仓库链接、实验记录表、分析报告与 PPT，确保汇报严格 ≤ 10 分钟 |

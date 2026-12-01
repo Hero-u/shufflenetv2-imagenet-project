@@ -104,8 +104,12 @@ def plot_training_curves(outputs_dir: Path, out_path: Path) -> None:
         hdf = pd.read_csv(h_path)
         if hdf.empty:
             continue
-        ax1.plot(hdf["epoch"], hdf["train_loss"], label=exp_id, linewidth=1.8)
-        ax2.plot(hdf["epoch"], hdf["val_top1"], label=exp_id, linewidth=1.8)
+        ax1.plot(hdf["epoch"], pd.to_numeric(hdf["train_loss"], errors="coerce"), label=exp_id, linewidth=1.8)
+        val_df = hdf.copy()
+        val_df["val_top1"] = pd.to_numeric(val_df["val_top1"], errors="coerce")
+        val_df = val_df.dropna(subset=["val_top1"])
+        if not val_df.empty:
+            ax2.plot(val_df["epoch"], val_df["val_top1"], label=exp_id, linewidth=1.8, marker="o", markersize=3)
 
     ax1.set_title("Training Loss Curve", fontsize=11, fontweight="bold")
     ax1.set_xlabel("Epoch")

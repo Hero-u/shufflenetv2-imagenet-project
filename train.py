@@ -3,8 +3,9 @@
 
 Features:
   - Single-factor controlled configuration via YAML (configs/*.yaml)
-  - AMP fp16 mixed precision + optional multi-GPU (Kaggle 2x T4 DataParallel)
-  - Full checkpoint resume (--resume) for 12h Kaggle / Colab sessions
+  - AMP fp16 mixed precision + CUDA channels_last + DataLoader prefetch optimization
+  - Piecewise validation schedule (--val-freq / --val-last-n) to avoid redundant early val passes
+  - Optional multi-GPU (Kaggle 2x T4 DataParallel) + full checkpoint resume (--resume)
   - Automatic Git commit hash, GPU name, training duration, and Top-1/Top-5 logging
     to records/experiment_log.csv and per-epoch history.csv
 """
@@ -75,10 +76,11 @@ def train_one_epoch(
     scaler,
     device: torch.device,
     use_amp: bool,
+    use_channels_last: bool = False,
     mixup_alpha: float = 0.0,
     teacher: Optional[nn.Module] = None,
     epoch: int = 1,
-    total_epochs: int = 90,
+    total_epochs: int = 60,
 ) -> Tuple[float, float, float]:
     model.train()
     loss_meter = AverageMeter()
@@ -87,7 +89,10 @@ def train_one_epoch(
 
     pbar = tqdm(loader, desc=f"Epoch [{epoch}/{total_epochs}] Train", leave=False)
     for images, targets in pbar:
-        images = images.to(device, non_blocking=True)
+        if use_channels_last:
+            images = images.to(device, non_blocking=True, memory_format=torch.channels_last)
+        else:
+            images = images.to(device, non_blocking=True)
         targets = targets.to(device, non_blocking=True)
 
         if mixup_alpha > 0.0:
@@ -132,6 +137,7 @@ def evaluate(
     loader: DataLoader,
     device: torch.device,
     use_amp: bool = True,
+    use_channels_last: bool = False,
     desc: str = "Val",
 ) -> Tuple[float, float, float]:
     model.eval()
@@ -141,7 +147,10 @@ def evaluate(
     top5_meter = AverageMeter()
 
     for images, targets in tqdm(loader, desc=desc, leave=False):
-        images = images.to(device, non_blocking=True)
+        if use_channels_last:
+            images = images.to(device, non_blocking=True, memory_format=torch.channels_last)
+        else:
+            images = images.to(device, non_blocking=True)
         targets = targets.to(device, non_blocking=True)
         with torch.amp.autocast(device_type=device.type, enabled=use_amp):
             logits = model(images)
@@ -168,9 +177,13 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--epochs", type=int, default=None, help="Override total epochs from config.")
     parser.add_argument("--batch-size", type=int, default=None, help="Override batch size from config.")
     parser.add_argument("--num-workers", type=int, default=4, help="DataLoader worker processes.")
+    parser.add_argument("--prefetch-factor", type=int, default=4, help="DataLoader prefetch_factor when num_workers > 0.")
+    parser.add_argument("--val-freq", type=int, default=None, help="Validate every N epochs during early training (overrides config).")
+    parser.add_argument("--val-last-n", type=int, default=None, help="Always validate every epoch in the final N epochs (overrides config).")
     parser.add_argument("--seed", type=int, default=None, help="Override random seed from config.")
     parser.add_argument("--log-csv", type=Path, default=Path("records/experiment_log.csv"), help="Experiment summary CSV path.")
     parser.add_argument("--no-amp", action="store_true", help="Disable AMP mixed precision.")
+    parser.add_argument("--no-channels-last", action="store_true", help="Disable CUDA channels_last memory format optimization.")
     parser.add_argument("--skip-log", action="store_true", help="Do not append to records/experiment_log.csv (useful for dry runs).")
     return parser.parse_args()
 
@@ -194,10 +207,13 @@ def main() -> None:
     batch_size = args.batch_size if args.batch_size is not None else int(train_cfg["batch_size"])
     seed = args.seed if args.seed is not None else int(train_cfg.get("seed", 42))
     img_size = int(train_cfg.get("img_size", 224))
+    val_freq = args.val_freq if args.val_freq is not None else int(train_cfg.get("val_freq", 5))
+    val_last_n = args.val_last_n if args.val_last_n is not None else int(train_cfg.get("val_last_n", 10))
 
     set_seed(seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     use_amp = (not args.no_amp) and (device.type == "cuda")
+    use_channels_last = (not args.no_channels_last) and (device.type == "cuda")
 
     git_commit = get_git_commit(Path(__file__).resolve().parent)
     gpu_desc = get_gpu_description()
@@ -209,7 +225,10 @@ def main() -> None:
     )
 
     print(f"=== Experiment {exp_id}: {display_name} ===")
-    print(f"Device: {gpu_desc} | AMP: {use_amp} | Seed: {seed} | Commit: {git_commit}")
+    print(
+        f"Device: {gpu_desc} | AMP: {use_amp} | channels_last: {use_channels_last} | "
+        f"Epochs: {epochs} (val_freq={val_freq}, last_n={val_last_n}) | Seed: {seed} | Commit: {git_commit}"
+    )
     if git_commit.endswith("-dirty"):
         print("[WARNING] Uncommitted git changes detected! Commit before formal runs for clean traceability.")
 
@@ -224,6 +243,11 @@ def main() -> None:
     )
     print(f"Dataset loaded: train={len(train_ds):,} images, val={len(val_ds):,} images (size={img_size})")
 
+    loader_extra: Dict[str, Any] = {}
+    if args.num_workers > 0:
+        loader_extra["persistent_workers"] = True
+        loader_extra["prefetch_factor"] = max(2, int(args.prefetch_factor))
+
     train_loader = DataLoader(
         train_ds,
         batch_size=batch_size,
@@ -231,7 +255,7 @@ def main() -> None:
         num_workers=args.num_workers,
         pin_memory=(device.type == "cuda"),
         drop_last=True,
-        persistent_workers=(args.num_workers > 0),
+        **loader_extra,
     )
     val_loader = DataLoader(
         val_ds,
@@ -240,7 +264,7 @@ def main() -> None:
         num_workers=args.num_workers,
         pin_memory=(device.type == "cuda"),
         drop_last=False,
-        persistent_workers=(args.num_workers > 0),
+        **loader_extra,
     )
 
     model = build_shufflenetv2(
@@ -255,7 +279,10 @@ def main() -> None:
     params_m = count_parameters_m(model)
     print(f"Model: {model_cfg.get('arch', 'shufflenet_v2_x1_0')} | attn={model_cfg.get('attention_type', 'none')} | Params={params_m:.3f}M")
 
-    model = model.to(device)
+    if use_channels_last:
+        model = model.to(device, memory_format=torch.channels_last)
+    else:
+        model = model.to(device)
     if args.multi_gpu and torch.cuda.device_count() > 1:
         print(f"Enabling DataParallel across {torch.cuda.device_count()} GPUs")
         model = nn.DataParallel(model)
@@ -265,6 +292,8 @@ def main() -> None:
         teacher_name = str(kd_cfg.get("teacher", "resnet50"))
         print(f"Loading frozen teacher model for KD: {teacher_name} (T={kd_cfg.get('temperature', 4.0)}, alpha={kd_cfg.get('alpha', 0.5)})")
         teacher = build_teacher_model(teacher_name=teacher_name, device=device)
+        if use_channels_last:
+            teacher = teacher.to(memory_format=torch.channels_last)
         if args.multi_gpu and torch.cuda.device_count() > 1:
             teacher = nn.DataParallel(teacher)
 
@@ -285,7 +314,7 @@ def main() -> None:
     scheduler = build_scheduler(
         optimizer=optimizer,
         epochs=epochs,
-        warmup_epochs=int(train_cfg.get("warmup_epochs", 5)),
+        warmup_epochs=int(train_cfg.get("warmup_epochs", 3)),
     )
     scaler = make_grad_scaler(enabled=use_amp)
 
@@ -333,6 +362,7 @@ def main() -> None:
             scaler=scaler,
             device=device,
             use_amp=use_amp,
+            use_channels_last=use_channels_last,
             mixup_alpha=mixup_alpha,
             teacher=teacher,
             epoch=epoch,
@@ -340,28 +370,52 @@ def main() -> None:
         )
         scheduler.step()
 
-        val_loss, val_top1, val_top5 = evaluate(
-            model=model,
-            loader=val_loader,
-            device=device,
-            use_amp=use_amp,
-            desc=f"Epoch [{epoch}/{epochs}] Val",
+        should_eval = (
+            epoch == 1
+            or epoch == epochs
+            or val_freq <= 1
+            or (epoch % val_freq == 0)
+            or (epoch > epochs - val_last_n)
         )
+
+        val_loss: Optional[float] = None
+        val_top1: Optional[float] = None
+        val_top5: Optional[float] = None
+        is_best = False
+
+        if should_eval:
+            val_loss, val_top1, val_top5 = evaluate(
+                model=model,
+                loader=val_loader,
+                device=device,
+                use_amp=use_amp,
+                use_channels_last=use_channels_last,
+                desc=f"Epoch [{epoch}/{epochs}] Val",
+            )
+            is_best = val_top1 > best_top1
+            if is_best:
+                best_top1 = val_top1
+                best_top5 = val_top5
+                best_epoch = epoch
+
         ep_sec = time.time() - ep_t0
         total_elapsed = prior_elapsed + (time.time() - session_start)
 
-        is_best = val_top1 > best_top1
-        if is_best:
-            best_top1 = val_top1
-            best_top5 = val_top5
-            best_epoch = epoch
-
-        print(
-            f"Epoch {epoch:03d}/{epochs:03d} | lr={current_lr:.5f} | "
-            f"train_loss={train_loss:.4f} top1={train_top1:.2f}% | "
-            f"val_loss={val_loss:.4f} top1={val_top1:.2f}% top5={val_top5:.2f}% | "
-            f"best={best_top1:.2f}% (ep {best_epoch}) | {ep_sec:.1f}s"
-        )
+        if should_eval and val_loss is not None and val_top1 is not None and val_top5 is not None:
+            print(
+                f"Epoch {epoch:03d}/{epochs:03d} | lr={current_lr:.5f} | "
+                f"train_loss={train_loss:.4f} top1={train_top1:.2f}% | "
+                f"val_loss={val_loss:.4f} top1={val_top1:.2f}% top5={val_top5:.2f}% | "
+                f"best={best_top1:.2f}% (ep {best_epoch}) | {ep_sec:.1f}s"
+            )
+            val_cols = [f"{val_loss:.5f}", f"{val_top1:.3f}", f"{val_top5:.3f}"]
+        else:
+            print(
+                f"Epoch {epoch:03d}/{epochs:03d} | lr={current_lr:.5f} | "
+                f"train_loss={train_loss:.4f} top1={train_top1:.2f}% | "
+                f"val=skipped | best={best_top1:.2f}% (ep {best_epoch}) | {ep_sec:.1f}s"
+            )
+            val_cols = ["", "", ""]
 
         with history_path.open("a", encoding="utf-8", newline="") as f:
             csv.writer(f).writerow([
@@ -370,9 +424,7 @@ def main() -> None:
                 f"{train_loss:.5f}",
                 f"{train_top1:.3f}",
                 f"{train_top5:.3f}",
-                f"{val_loss:.5f}",
-                f"{val_top1:.3f}",
-                f"{val_top5:.3f}",
+                *val_cols,
                 f"{ep_sec:.1f}",
             ])
 

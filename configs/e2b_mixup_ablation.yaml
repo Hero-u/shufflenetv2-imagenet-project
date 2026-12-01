@@ -2,7 +2,7 @@ experiment:
   id: E2b
   member: "成员 B"
   name: "ShuffleNetV2 x1.0 + Mixup (alpha=0.4, 消融/负结果对照)"
-  change_description: "仅引入强 Mixup (alpha=0.4) 检验 2.28M 轻量模型在 90 epoch 下的欠拟合/泛化边界，其余与 E0 完全一致"
+  change_description: "仅引入强 Mixup (alpha=0.4) 检验 2.28M 轻量模型在 60 epoch 下的欠拟合/泛化边界，其余与 E0 完全一致"
 
 model:
   arch: shufflenet_v2_x1_0
@@ -13,14 +13,16 @@ model:
   dropout: 0.0
 
 train:
-  epochs: 90
+  epochs: 60
   batch_size: 256
   img_size: 224
   seed: 42
   lr: 0.2
   momentum: 0.9
   weight_decay: 4.0e-5
-  warmup_epochs: 5
+  warmup_epochs: 3
+  val_freq: 5
+  val_last_n: 10
   nesterov: false
 
 augmentation:

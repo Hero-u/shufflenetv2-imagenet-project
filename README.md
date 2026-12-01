@@ -105,7 +105,7 @@ python scripts/unpack_tar_dataset.py \
 **重要规范**：每次正式训练前，务必先将改动 `git commit`，避免记录中出现 `-dirty` 标记。
 
 ```bash
-# E0: Baseline（ShuffleNetV2 x1.0 从头训练 90 epoch）
+# E0: Baseline（ShuffleNetV2 x1.0 从头训练 60 epoch，分段验证 + channels_last）
 python train.py --config configs/e0_baseline.yaml --data-dir /content/imagenet_data --output-dir ./outputs
 
 # 成员 A：方向 D（通道注意力与消融）

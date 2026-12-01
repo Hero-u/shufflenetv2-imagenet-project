@@ -111,7 +111,7 @@ python scripts/pack_from_hf_colab.py \
   - 检查两件事：① 是否已在网页端打开 `ILSVRC/imagenet-1k` 点击了 **Agree and access repository**；② `HF_TOKEN` 是否是同一账号创建的 Read Token 且前后没有多余空格。
 - **Q2：Google Drive 提示空间不足？**
   - 全部 6 个 `.tar` 约需 **33.5GB**。如果个人免费 Drive（15GB）不够，需要升级 Google One（100GB 套餐）或使用学校空间更大的 Google Drive；打包前可先运行 `!df -h /content/drive` 确认。
-- **Q3：A100 vs L4 训练 90 epoch 大概多久？**
-  - `ShuffleNetV2 x1.0` 在 256,000 张图（224×224，AMP fp16，batch size 256）上：A100 约 **1–1.5 小时**，L4 约 **2–2.5 小时**（带 ResNet-50 教师蒸馏的 E3a/E3b 约增加 35%–45% 耗时）。
+- **Q3：A100 vs L4 训练 60 epoch 大概多久？**
+  - `ShuffleNetV2 x1.0` 在 256,000 张图（224×224，AMP fp16 + `channels_last` + 分段验证，batch size 256，`num_workers=8`）上：A100 约 **1.5–2.3 小时**，L4 约 **3.0–4.2 小时**（带 ResNet-50 教师蒸馏的 E3a/E3b 约增加 35%–40% 耗时）。
 - **Q4：如何用 Colab 独立复现评估其他组员（如 5070 Ti 或 Kaggle）的权重？**
   - 把组员的 `best.pth` 放到 Drive，在 `02_colab_train_eval.ipynb` 单元格 3 解压完 `/content/imagenet_data`（或只解压 `val.tar` 仅需 30 秒！）后运行单元格 6 的 `eval.py` 即可，全程无需询问原作者任何细节。

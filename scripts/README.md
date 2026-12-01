@@ -44,7 +44,7 @@
 ### 4. `plot_results.py` — 自动生成报告与 PPT 图表
 - **作用**：读取 `records/experiment_log.csv` 与 `outputs/*/history.csv`，一键输出三张高分辨率 PNG 图表（全英文坐标标签，避免云端 Linux 缺少中文字体乱码）：
   1. `fig1_top1_top5_comparison.png`：各实验 Top-1 / Top-5 柱状图与相对 E0 增益标注；
-  2. `fig2_training_curves.png`：各实验 90 epoch Train Loss 与 Val Top-1 收敛曲线；
+  2. `fig2_training_curves.png`：各实验 60 epoch Train Loss 与 Val Top-1 收敛曲线（自动兼容分段验证稀疏点）；
   3. `fig3_params_vs_top1.png`：推理参数量 (M) vs Top-1 (%) 权衡散点图。
 - **常用命令**：
   ```bash
