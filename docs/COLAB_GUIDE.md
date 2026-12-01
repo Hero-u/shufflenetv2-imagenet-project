@@ -77,11 +77,13 @@ python scripts/pack_from_hf_colab.py \
 
 ---
 
-## 三、日常训练流程（每次开 Colab Pro 跑实验）
+## 三、日常训练流程（含首次跑基线 `E0` 的 4 步实操）
 
-打开 [notebooks/02_colab_train_eval.ipynb](../notebooks/02_colab_train_eval.ipynb)（推荐 GPU 选 `A100` 或 `L4`）：
+> **首次跑共享基线 `E0` 前**：先在本地执行 `git push origin main`，确保 GitHub `main` 是最新干净 commit（无需新建分支，直接用 `BRANCH = "main"` 即可；后续三位成员各自的改进实验再切 `feat/member-a/b/c-*` 分支）。`E0` 全组只跑 **1 遍**，其他组员无需重跑。
 
-1. **挂载 Drive & 拉取你的 Git 分支**（单元格 1–2）：正式开跑前务必保证你的代码和 YAML 已经 `git commit && git push`，避免自动记录的 Commit Hash 带 `-dirty`。
+打开 [notebooks/02_colab_train_eval.ipynb](../notebooks/02_colab_train_eval.ipynb)（推荐 GPU 选 `A100`，其次 `L4`）：
+
+1. **挂载 Drive & 拉取代码分支**（单元格 1–2）：跑 `E0` 保持 `BRANCH = "main"`；跑成员改进前务必先将代码与 YAML `git commit && git push` 到对应分支，避免 Commit Hash 带 `-dirty`。
 2. **高速解压 `.tar` 到 Colab 本地 SSD**（单元格 3，约 3–5 分钟）：
    ```bash
    python scripts/unpack_tar_dataset.py \
@@ -89,19 +91,22 @@ python scripts/pack_from_hf_colab.py \
      --out-dir /content/imagenet_data \
      --workers 8
    ```
-   > **铁律**：永远从 `/content/imagenet_data`（Colab 本地 NVMe）训练，**绝不把图片解压在 Google Drive 里直接读取**！
+   > **铁律**：永远从 `/content/imagenet_data`（Colab 本地 NVMe）训练，**绝不把图片解压在 Google Drive 里直接读取**！已完成过官方基模 69.348% 校验后，**直接跳过单元格 4**。
 3. **启动受控训练**（单元格 5）：
    修改 `CONFIG = "configs/e0_baseline.yaml"`（或 `e1a_se_all.yaml` 等），训练结果会自动保存到 Google Drive 的 `/content/drive/MyDrive/imagenet_shufflenetv2_outputs/<实验编号>/`：
-   - `best.pth`（验证集最高 Top-1 权重）
-   - `last.pth`（每轮覆盖保存，用于断点续训）
-   - `history.csv`（每轮 Train/Val 曲线数据）
+   - `best.pth`（约 **18–21 MB**，验证集最高 Top-1 权重）
+   - `last.pth`（约 **18–21 MB**，每轮覆盖保存，用于断点续训）
+   - `history.csv`（每轮 Train/Val 曲线数据，约 5KB）
    - `summary.json` 与追加写入 `experiment_log.csv`
 4. **若训练中途 Colab 断连**：重新打开 Notebook，执行单元格 1–3 解压本地盘数据后，在单元格 5 填写：
    ```python
    RESUME_CKPT = "/content/drive/MyDrive/imagenet_shufflenetv2_outputs/E0/last.pth"
    ```
    运行即可从中断的下一个 epoch 无缝继续，训练累计耗时与最佳精度全部自动继承！
-5. **实验结束回传 Git**：把 Drive 中 `experiment_log.csv` 新增的那一行合并进仓库的 `records/experiment_log.csv`，`git commit` 并提 PR 给交叉复现的组员。
+5. **实验结束回传 Git 与分发权重**：
+   - 把 Drive 中 `experiment_log.csv` 新增的那一行合并进仓库的 `records/experiment_log.csv` 并 `git commit && git push`；
+   - `.pth` 权重不要直接 commit 进 Git，直接共享 Google Drive 的 `imagenet_shufflenetv2_outputs/` 文件夹或上传到 GitHub **Releases** 附件供组员交叉复现（`eval.py`）；
+   - **提醒组员**：做改进实验时一律从随机初始化跑满 60 epoch，**切勿加载 `E0/best.pth` 继续微调**。
 
 ---
 

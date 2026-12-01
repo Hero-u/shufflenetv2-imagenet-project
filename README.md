@@ -102,7 +102,10 @@ python scripts/unpack_tar_dataset.py \
 
 ## 4. 训练与消融实验命令
 
-**重要规范**：每次正式训练前，务必先将改动 `git commit`，避免记录中出现 `-dirty` 标记。
+**重要规范（必读）**：
+- **Git 提交**：每次正式训练前，务必先将改动 `git commit && git push`（`E0` 可直接基于干净 `main` 跑；成员 A/B/C 各自切 `feat/member-*` 分支），避免记录中出现 `-dirty` 标记。
+- **单因素受控铁律**：`E0` 全组只需跑 **1 遍**作为唯一共享基线；其余所有改进实验（`E1a`~`E4`）**必须同样从随机初始化（from scratch、`seed=42`）跑满 60 epoch**，**严禁加载 `E0/best.pth` 继续微调**！
+- **权重分发**：单个 `best.pth` 约 **18–21 MB**，不直接提交进 Git，统一通过 Google Drive 共享目录或 GitHub Releases 附件分发供跨成员交叉评估（详见 [docs/GIT_WORKFLOW.md](./docs/GIT_WORKFLOW.md) 与 [PROJECT_PLAN.md](./PROJECT_PLAN.md)）。
 
 ```bash
 # E0: Baseline（ShuffleNetV2 x1.0 从头训练 60 epoch，分段验证 + channels_last）

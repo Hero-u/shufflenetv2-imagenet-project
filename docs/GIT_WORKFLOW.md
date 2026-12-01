@@ -28,12 +28,14 @@ git commit -m "data: record SHA256 digests for Colab-packed Google Drive tar sha
 git push origin main
 ```
 
-## 2. 分支命名与日常开发
+## 2. 基线 `E0` 与成员分支命名规范
 
-三位成员各自从 `main` 切出功能分支，**禁止三人同时直接往 `main` 强推**：
-- 成员 A：`git checkout -b feat/member-a-attention`
-- 成员 B：`git checkout -b feat/member-b-reg`
-- 成员 C：`git checkout -b feat/member-c-kd`
+- **共享基线 `E0`（全组只跑 1 遍）**：可直接基于已推送的干净 `main` 分支启动训练（无需强制建新分支，也可建 `exp/e0-baseline` 跑完后提 PR 合并 `records/experiment_log.csv` 回 `main`）。关键是开跑前务必先执行 `git push origin main`，避免 Colab 拉到旧提交或出现 `-dirty` 标记。
+- **三位成员的改进实验（必须独立切分支，禁止多人直接向 `main` 强推）**：
+  - 成员 A：`git checkout -b feat/member-a-attention`
+  - 成员 B：`git checkout -b feat/member-b-reg`
+  - 成员 C：`git checkout -b feat/member-c-kd`
+- **接力训练原则**：组员切出自己的分支后，直接基于 `main` 的统一 60 epoch 配方**从随机初始化（from scratch）**启动对应 YAML 实验，**绝不加载 `E0/best.pth` 继续微调**。
 
 ## 3. 正式实验前的黄金法则（防止 `-dirty` Commit）
 
@@ -46,13 +48,15 @@ git push -u origin feat/member-a-attention
 # 此时再在 Colab / Kaggle 中 git pull 并启动 train.py！
 ```
 
-## 4. 实验结束后回传记录与合并 PR
+## 4. 实验结束后回传记录、权重分发与合并 PR
 
-1. 将本次训练自动生成的 `records/experiment_log.csv` 新增行与精简日志（**不要提交 `.pth` 大权重文件**，权重放到团队共享网盘/Kaggle）提交到自己的分支：
+1. **轻量文本进 Git，模型权重走 Drive / GitHub Releases**：
+   - 每个实验的 `best.pth` / `last.pth` 约 **18–21 MB**，已由 `.gitignore` 屏蔽，**不要直接 `git add -f` 提交进 Git 历史**；请把 `best.pth` 放进团队共享 **Google Drive**（`imagenet_shufflenetv2_outputs/`）或在 GitHub 仓库右侧 **Releases** 中作为附件上传供组员下载复核；
+   - 仅将本次训练新增的 `records/experiment_log.csv` 行与文档更新提交到自己的分支：
    ```bash
    git add records/experiment_log.csv
-   git commit -m "results(e1a): log E1a SE attention 90ep metrics on full 50k val"
+   git commit -m "results(e1a): log E1a SE attention 60ep metrics on full 50k val"
    git push
    ```
-2. 在 GitHub 上提 Pull Request 合并到 `main`，由**负责交叉复现的另一位成员** Review 并在复核完 `eval.py` 后点击 Merge！
+2. 在 GitHub 上提 Pull Request 合并到 `main`，由**负责交叉复现的另一位成员**下载对应 `best.pth` 跑完 `eval.py` 核对无误后点击 Merge！
 3. GitHub 的提交历史与 PR 记录本身就是课程评分第 4 项（团队分工与可复现性）的最硬核证据。

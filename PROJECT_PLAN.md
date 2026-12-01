@@ -63,6 +63,21 @@
 | **成员 B（正则与增强负责人）** | **Kaggle 免费 T4×2**（计算最轻、无教师开销） | `E2a` + `E2b` | Kaggle T4×2 ~4.5–6.5h/组（单次稳完无需续训，总计 ~10–13h，远低于 30h/周限额） | 维护 `src/losses.py` 中 LS/Mixup、撰写**负结果/欠拟合深度分析**与训练曲线对比 | 独立复现评估 **成员 A** 的模型 |
 | **成员 C（知识蒸馏负责人）** | **本地 RTX 5070 Ti**（无时长限制、本地零费用，最适合带教师前向的 KD） | `E3a` + `E3b` +（可选 `E4`） | 5070 Ti ~1.8–2.5h/组（含 ResNet-50 教师前向） | 维护 KD 蒸馏模块、主导“参数/FLOPs vs 精度”总结与最终集成实验 | 独立复现评估 **成员 B** 的模型 |
 
+### 4.1 基线 `E0` 共享与成员接力实验铁律（防踩坑必读）
+
+1. **`E0` 全组只需跑 1 遍，不必每人重复训练**：由 1 位成员基于干净的 `main` 分支跑完 `E0`（60 epoch），将指标合入 `records/experiment_log.csv` 并共享 `E0/best.pth`，全组即共用该结果作为唯一受控对照基线。
+2. **严禁拿 `E0/best.pth` 继续微调（finetune）**：
+   - 另两位成员做各自改进实验（`E1a/E1b`、`E2a/E2b`、`E3a/E3b`）时，**必须同样从随机初始化（from scratch、`seed=42`）跑满 60 epoch**，仅通过切换 `--config configs/e*.yaml` 改变单一受控因素；
+   - 若加载已训 60 轮的 `E0` 权重接着练，会变成“基线 60 轮 vs 改进 120 轮”，直接破坏控制变量原则（且 SE/ECA 改动了网络结构也无法直接续训）。
+   - `E0/best.pth`（以及各成员产出的 `best.pth`）的用途是**跨设备独立评估复现（`eval.py`）与结题归档**。
+3. **模型权重体积与团队分发规范**：
+   - `ShuffleNetV2 x1.0` 单个 `best.pth` / `last.pth`（含权重与 SGD 动量状态）仅约 **18–21 MB**；`history.csv` / `summary.json` 仅 **5–20 KB**；
+   - **不要直接将 `.pth` 提交进 Git 历史**（`.gitignore` 已屏蔽，避免仓库膨胀拖慢 `git clone`）；请通过 **Google Drive 共享文件夹**（`/MyDrive/imagenet_shufflenetv2_outputs/`）或 **GitHub Releases 附件** 分发 `best.pth`，仅将轻量的 `records/experiment_log.csv`、文档与互验结果提交到 Git。
+4. **给组员接力的三项分发清单**：
+   - **代码与锁死清单**：GitHub `main` 分支（`https://github.com/Hero-u/shufflenetv2-imagenet-project.git`）；
+   - **34GB `.tar` 切片**：Google Drive `imagenet1k_20pct_tar/` 共享或移动硬盘拷给 RTX 5070 Ti 同学放 `dataset/tars/`（Kaggle 同学零下载直挂内置数据）；
+   - **`best.pth` 权重**：通过共享 Drive 或 GitHub Releases 交付给负责交叉验证的组员运行 `eval.py`。
+
 ---
 
 ## 5. 三端数据统一方案（Colab 直接打包存 Google Drive 为主流程）
