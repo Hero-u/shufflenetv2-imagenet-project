@@ -9,8 +9,16 @@ cd shufflenetv2-imagenet-project
 git init -b main
 git add .
 git commit -m "chore: initialize clean ShuffleNetV2 ImageNet-1K project scaffold"
-git remote add origin <你的 GitHub 仓库地址>
+git remote add origin https://github.com/Hero-u/shufflenetv2-imagenet-project.git
 git push -u origin main
+```
+
+组员克隆仓库：
+```bash
+git clone https://github.com/Hero-u/shufflenetv2-imagenet-project.git
+cd shufflenetv2-imagenet-project
+# 云端/通用环境：pip install -r requirements.txt
+# 本地 RTX 5070 Ti（CUDA 12.8+/13.0）：pip install -r requirements-rtx5070ti.txt
 ```
 
 在 Colab Pro 上完成 `.tar` 打包存入 Google Drive 后，把更新了 `tar_shards_sha256` 的 `dataset/splits/dataset_sha256.json` 同步提交回 `main` 分支（注意：**不要修改或重新生成 `classes.txt` / `train_20pct.txt` / `val_50k.txt`**，也**绝不要提交 `dataset/tars/` 或 `dataset/unpacked/` 下的任何大文件**）：

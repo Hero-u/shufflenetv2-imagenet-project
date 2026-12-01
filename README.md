@@ -2,6 +2,7 @@
 
 本项目为《高级人工智能》课程课题 **"ImageNet 基准上的图像分类模型复现、改进与消融分析"** 的完整可复现 PyTorch 代码仓库。
 
+- **代码仓库**：`https://github.com/Hero-u/shufflenetv2-imagenet-project.git`
 - **模型选型**：`ShuffleNetV2 x1.0`（2.28M 参数，0.146 GFLOPs）
 - **数据协议**：ImageNet-1K **20% 分层训练子集**（固定 `seed=42`，每类 256 张，共 256,000 张）+ **完整 50,000 张验证集**，统一 224×224 标准分辨率
 - **团队主线**：围绕轻量 CNN 在有限训练数据下的表征、泛化与跨容量迁移，设计三位成员正交的受控改进与消融实验（SE/ECA 注意力、Label Smoothing / Mixup 消融、ResNet-50 Logits 知识蒸馏）
@@ -23,16 +24,22 @@
 
 ---
 
-## 2. 环境依赖
+## 2. 环境依赖（按平台区分，避免覆盖云端预装 CUDA）
 
-- Python >= 3.10
-- PyTorch >= 2.1（**注意**：RTX 5070 Ti / Blackwell 架构需 PyTorch >= 2.7 + CUDA 12.8+，实测参考环境：`torch 2.11.0+cu130`、`torchvision 0.26.0+cu130`）
-- torchvision >= 0.16
-
-安装依赖：
-```bash
-pip install -r requirements.txt
-```
+- **克隆仓库**：
+  ```bash
+  git clone https://github.com/Hero-u/shufflenetv2-imagenet-project.git
+  cd shufflenetv2-imagenet-project
+  ```
+- **Google Colab Pro / Kaggle / 常规 GPU 环境**（沿用云端预装 GPU PyTorch，`Python >= 3.10`、`PyTorch >= 2.1`）：
+  ```bash
+  pip install -r requirements.txt
+  ```
+- **本地 NVIDIA RTX 5070 Ti（Blackwell `sm_120` 架构，统一要求 PyTorch >= 2.7 + CUDA 12.8+ / 13.0）**：
+  ```bash
+  pip install -r requirements-rtx5070ti.txt
+  ```
+  > 说明：`requirements-rtx5070ti.txt` 已配置 PyTorch 官方 `cu128` 源与 `torch>=2.7.0, torchvision>=0.22.0` 并自动引用 `requirements.txt`；若本地环境已装好更高版本（实测参考：`torch 2.11.0+cu130`、`torchvision 0.26.0+cu130`），不会触发降级。改动依赖文件对已打包进 Google Drive 的 `.tar` 数据没有任何影响。
 
 ---
 

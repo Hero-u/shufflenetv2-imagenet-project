@@ -9,5 +9,30 @@
     "train_20pct.txt": "7b103aac1f7b0f0382bce157f7318445207721b872ac72aeb1b153a615d3cd28",
     "val_50k.txt": "f846e8a291a55268fd9b641606ca033c8de2bbf14b3582b7f8396bb06207d101"
   },
-  "tar_shards_sha256": {}
+  "tar_shards_sha256": {
+    "val.tar": {
+      "size_bytes": 6744668160,
+      "sha256": "9f987ae1b6590a47c4bf1758c0be49be499b928d531a8f0e83e6dd50a4c53ebc"
+    },
+    "train_00.tar": {
+      "size_bytes": 5964881920,
+      "sha256": "6d68f5c36e74e031128bf5ab64fd42b009ae4b818856a3da4e7420d5c595dc44"
+    },
+    "train_01.tar": {
+      "size_bytes": 5939937280,
+      "sha256": "e29dc6f76517b1585ad8e151526cafe633b01f8c2e00d2f07c4e7d5cc4ab4ff4"
+    },
+    "train_02.tar": {
+      "size_bytes": 5909268480,
+      "sha256": "15cdfb6dee772cf4ad34d37754476c7dbb77c32425aac590476aaa75a5f5f238"
+    },
+    "train_03.tar": {
+      "size_bytes": 5999216640,
+      "sha256": "aeeb91a6c3b67bc16ff218c9ede329e86558c50db3e42b043e37b0922b5b6571"
+    },
+    "train_04.tar": {
+      "size_bytes": 5748725760,
+      "sha256": "997842789c54b7a631ee08b30675a3340cf92e9b798e6a4ca41201fac34f8eb7"
+    }
+  }
 }

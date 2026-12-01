@@ -33,7 +33,14 @@ dataset/
 
 ### 场景 A：本地 RTX 5070 Ti（手动移动硬盘拷贝 / 网络下载 `.tar` 切片）
 
-> **快捷入口**：本地工作站可以直接在 VS Code / JupyterLab 打开 **`notebooks/04_local_rtx5070ti_train_eval.ipynb`** 一键点选完成以下全部步骤，也可直接在终端运行下述命令：
+> **环境与快捷入口**：
+> - 本地 RTX 5070 Ti（Blackwell `sm_120`，要求 PyTorch >= 2.7 + CUDA 12.8+ / 13.0）请先克隆仓库并统一安装依赖：
+>   ```bash
+>   git clone https://github.com/Hero-u/shufflenetv2-imagenet-project.git
+>   cd shufflenetv2-imagenet-project
+>   pip install -r requirements-rtx5070ti.txt
+>   ```
+> - 随后可以直接在 VS Code / JupyterLab 打开 **`notebooks/04_local_rtx5070ti_train_eval.ipynb`** 一键点选完成以下全部步骤，也可直接在终端运行下述命令：
 
 本地工作站不通过 Git 传大文件，请按以下 4 步直接落地使用：
 

@@ -1,0 +1,14 @@
+# Dedicated requirements for local NVIDIA RTX 5070 Ti (Blackwell, sm_120)
+# Requires NVIDIA GPU driver supporting CUDA 12.8+ (compatible with both CUDA 12.8 & CUDA 13.0;
+# verified reference environment: torch 2.11.0+cu130, torchvision 0.26.0+cu130).
+#
+# Usage:
+#   pip install -r requirements-rtx5070ti.txt
+#
+# Note: If your environment already has torch >= 2.7.0 (e.g. 2.11.0+cu130), pip will keep it
+# without downgrading and only install any missing base packages from requirements.txt.
+
+--extra-index-url https://download.pytorch.org/whl/cu128
+torch>=2.7.0
+torchvision>=0.22.0
+-r requirements.txt

@@ -18,7 +18,8 @@
 
 ## 使用前必改项
 
-打开任意 Notebook 后，先修改顶部单元格中的 2–3 个变量：
-1. `REPO_URL`：改成你们小组的 GitHub 仓库地址；
-2. `BRANCH`：改成你负责的分支（如 `main` 或 `feat/member-a-attention`）；
-3. `CONFIG`：改成当前要跑的配置文件（如 `configs/e0_baseline.yaml`）。
+所有 Notebook 的 `REPO_URL` 已统一预设为 **`https://github.com/Hero-u/shufflenetv2-imagenet-project.git`**。打开 Notebook 后只需确认两个变量：
+1. `BRANCH`：改成你负责的分支（如 `main` 或 `feat/member-a-attention`）；
+2. `CONFIG`：改成当前要跑的配置文件（如 `configs/e0_baseline.yaml`）。
+
+> **依赖区别提醒**：Colab / Kaggle Notebook 自动安装 `requirements.txt`（避免覆盖云端预装 CUDA）；本地 RTX 5070 Ti 运行 `04_local_rtx5070ti_train_eval.ipynb` 前请使用 `pip install -r requirements-rtx5070ti.txt`。

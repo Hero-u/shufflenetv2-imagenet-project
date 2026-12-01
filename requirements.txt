@@ -1,3 +1,10 @@
+# Universal base requirements (Google Colab Pro / Kaggle / generic CUDA & CPU)
+# Note: Colab & Kaggle already ship pre-installed GPU PyTorch; keeping >=2.1.0 avoids
+# overwriting their matched CUDA runtime on `pip install -r requirements.txt`.
+#
+# For local NVIDIA RTX 5070 Ti (Blackwell sm_120, requires PyTorch >= 2.7 + CUDA 12.8+ / 13.0),
+# install using:  pip install -r requirements-rtx5070ti.txt
+
 torch>=2.1.0
 torchvision>=0.16.0
 pyyaml>=6.0

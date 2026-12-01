@@ -17,7 +17,7 @@
 3. **创建 HuggingFace Read Token**：
    - 打开 [https://huggingface.co/settings/tokens](https://huggingface.co/settings/tokens) → 点击 **Create new token** → 类型选 **Read** → 复制以 `hf_` 开头的字符串；
    - **推荐**：在 Colab 左侧栏点击钥匙图标（**Secrets**）→ 添加一条密钥，名称填 `HF_TOKEN`，值粘贴刚才的 Token，并打开“Notebook 访问权限”开关（这样无需每次手动粘贴，也不会泄露到 Git）。
-4. **把本项目推送到你的 GitHub 仓库**（确保 `dataset/splits/classes.txt`、`dataset/splits/train_20pct.txt`、`dataset/splits/val_50k.txt`、`dataset/splits/dataset_sha256.json` 都在 `main` 分支里）。
+4. **确认团队 GitHub 仓库**（`https://github.com/Hero-u/shufflenetv2-imagenet-project.git`，确保 `dataset/splits/classes.txt`、`dataset/splits/train_20pct.txt`、`dataset/splits/val_50k.txt`、`dataset/splits/dataset_sha256.json` 都在 `main` 分支里）。
 
 ---
 
@@ -26,8 +26,9 @@
 直接把仓库里的 [notebooks/01_colab_pack_and_sanity_check.ipynb](../notebooks/01_colab_pack_and_sanity_check.ipynb) 上传或从 GitHub 打开到 **Google Colab Pro**（建议选 `L4` 或 `A100` GPU），按顺序运行单元格：
 
 ### Step 1：挂载 Drive、拉取代码、加载 `HF_TOKEN`（单元格 1–3）
-- 单元格 2 中把 `REPO_URL` 改成你们小组的 GitHub 仓库地址；
+- 单元格 2 中 `REPO_URL` 已预设为 `https://github.com/Hero-u/shufflenetv2-imagenet-project.git`；
 - 确认 `!df -h /content /content/drive` 显示 `/content` 有 ≥ 50GB、`/content/drive` 有 ≥ 40GB 剩余空间。
+- 注：Colab 只需运行 `pip install -r requirements.txt`（保留 Colab 预装的 GPU PyTorch），**不要**在 Colab 运行 `requirements-rtx5070ti.txt`。
 
 ### Step 2：先打包完整 50k 验证集到 Drive，并立即测官方基模 Top-1（单元格 4–5，总计约 4–6 分钟）
 单元格 4 会执行：

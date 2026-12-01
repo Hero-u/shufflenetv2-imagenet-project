@@ -1,6 +1,7 @@
 # ImageNet-1K 图像分类课程大作业执行蓝图与三人分工指南
 
 > **用途**：可直接发给两位组员开会对齐目标、认领分工与统一工程规范。  
+> **代码仓库**：`https://github.com/Hero-u/shufflenetv2-imagenet-project.git`（云端用 `requirements.txt`，本地 RTX 5070 Ti 用 `requirements-rtx5070ti.txt`）  
 > **核心定位**：基于 **ShuffleNetV2 x1.0**，在统一 **ImageNet-1K 20% 分层训练子集（256,000 张）+ 完整 50,000 张验证集（224×224）** 协议上，完成可信基线复现与“结构注意力 + 正则/增强消融 + 知识蒸馏”黄金三角受控改进，满足课程全部评分标准。
 
 ---
