@@ -75,7 +75,7 @@
    - **第二步（约 20–35 分钟）**：逐包筛选打包 `train_00.tar` ~ `train_04.tar`（总计 ~27GB）存入 Google Drive，并自动写入 6 个 `.tar` 的 SHA256 校验值到 `dataset_sha256.json`。
 3. **三端极速复用方式（100% 字节级一致）**：
    - **你（Colab Pro 主跑）**：每次开 `notebooks/02_colab_train_eval.ipynb` 用 `scripts/unpack_tar_dataset.py` 花 3–5 分钟把 Drive 里的 6 个 `.tar` 解压到 `/content/imagenet_data` 本地高速盘训练，权重和日志自动回存 Google Drive；
-   - **本地 RTX 5070 Ti（手动线下移动硬盘拷贝 / 网络下载）**：把 6 个 `.tar` 切片文件（共 ~33GB）手动放入 `dataset/tars/`（已 `.gitignore`，绝不入库），用 `unpack_tar_dataset.py --verify-sha256 dataset/splits/dataset_sha256.json` 解压到 `dataset/unpacked/` 永久复用；
+   - **本地 RTX 5070 Ti（手动线下移动硬盘拷贝 / 网络下载）**：把 6 个 `.tar` 切片文件（共 ~33GB）手动放入 `dataset/tars/`（已 `.gitignore`，绝不入库），直接打开 `notebooks/04_local_rtx5070ti_train_eval.ipynb`（或命令行 `unpack_tar_dataset.py --verify-sha256 dataset/splits/dataset_sha256.json`）解压到 `dataset/unpacked/` 后一键开训；
    - **无卡同学（Kaggle 免费 T4×2）**：仍可直接挂载 Kaggle 内置 `imagenet-object-localization-challenge` + 仓库里同一份 `dataset/splits/train_20pct.txt` & `dataset/splits/val_50k.txt`（零下载、图片完全一致）。
 
 ---

@@ -82,7 +82,7 @@ python scripts/unpack_tar_dataset.py \
   --out-dir /content/imagenet_data \
   --workers 8
 ```
-- **本地 RTX 5070 Ti（手动线下硬盘拷贝或网络下载）**：将 `val.tar` 与 `train_00.tar`~`train_04.tar` 放入 `dataset/tars/`，一次性解压到 `dataset/unpacked/`（详阅 [dataset/README.md](./dataset/README.md)）：
+- **本地 RTX 5070 Ti（手动线下硬盘拷贝或网络下载）**：将 `val.tar` 与 `train_00.tar`~`train_04.tar` 放入 `dataset/tars/`，可直接打开 [notebooks/04_local_rtx5070ti_train_eval.ipynb](./notebooks/04_local_rtx5070ti_train_eval.ipynb) 一键完成解压、校验与训练，或在终端运行（详阅 [dataset/README.md](./dataset/README.md)）：
 ```bash
 python scripts/unpack_tar_dataset.py \
   --tar-dir dataset/tars \
