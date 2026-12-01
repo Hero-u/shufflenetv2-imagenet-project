@@ -92,7 +92,7 @@ def main() -> None:
         "--verify-sha256",
         type=Path,
         default=None,
-        help="Optional path to splits/dataset_sha256.json to verify tar integrity before unpacking/merging.",
+        help="Optional path to dataset/splits/dataset_sha256.json to verify tar integrity before unpacking/merging.",
     )
     args = parser.parse_args()
 

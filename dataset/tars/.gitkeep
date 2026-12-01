@@ -1,0 +1,1 @@
+# Keep empty directory tracked in git; all .tar shards placed here are ignored by .gitignore.

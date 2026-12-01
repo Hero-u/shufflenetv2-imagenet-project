@@ -9,7 +9,7 @@
 | 文件 / 子目录 | 核心职责 | 关键接口 |
 | :--- | :--- | :--- |
 | `__init__.py` | 将 `src` 声明为标准 Python 包 | - |
-| `dataset.py` | 统一 ImageNet-1K 224×224 数据加载与标准预处理（同时兼容解压后的 ImageFolder 与 Kaggle `--kaggle-raw` 原始目录 + `splits/*.txt` 清单） | `build_train_transform()`、`build_val_transform()`、`ManifestImageDataset`、`build_datasets()`、`build_val_loader()` |
+| `dataset.py` | 统一 ImageNet-1K 224×224 数据加载与标准预处理（同时兼容解压后的 ImageFolder 与 Kaggle `--kaggle-raw` 原始目录 + `dataset/splits/*.txt` 清单） | `build_train_transform()`、`build_val_transform()`、`ManifestImageDataset`、`build_datasets()`、`build_val_loader()` |
 | `losses.py` | 统一受控损失函数与知识蒸馏教师加载器：覆盖标准 CE（E0）、Label Smoothing 与 Mixup（成员 B）、冻结预训练 ResNet-50 Logits KL 蒸馏（成员 C） | `mixup_batch()`、`build_teacher_model()`、`ControlledClassificationLoss` |
 | `utils.py` | 工程与复现基础设施：锁死随机种子、自动捕获 Git Commit Hash（含 `-dirty` 检测）、读取 GPU 型号、统计可训练参数量、计算 Top-1/Top-5、自动追加写入 `experiment_log.csv` | `set_seed()`、`get_git_commit()`、`get_gpu_description()`、`count_parameters_m()`、`topk_accuracy()`、`AverageMeter`、`append_experiment_log()` |
 | `models/` | ShuffleNetV2 基线封装与方向 D 通道注意力改进模块（详见 [models/README.md](./models/README.md)） | `build_shufflenetv2()`、`SEBlock`、`ECABlock` |

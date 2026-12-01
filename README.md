@@ -6,7 +6,7 @@
 - **数据协议**：ImageNet-1K **20% 分层训练子集**（固定 `seed=42`，每类 256 张，共 256,000 张）+ **完整 50,000 张验证集**，统一 224×224 标准分辨率
 - **团队主线**：围绕轻量 CNN 在有限训练数据下的表征、泛化与跨容量迁移，设计三位成员正交的受控改进与消融实验（SE/ECA 注意力、Label Smoothing / Mixup 消融、ResNet-50 Logits 知识蒸馏）
 
-> 团队完整规划与角色认领说明请参阅 [PROJECT_PLAN.md](./PROJECT_PLAN.md)；Google Colab Pro 保姆级实操教程请参阅 [docs/COLAB_GUIDE.md](./docs/COLAB_GUIDE.md)。
+> 团队完整规划与角色认领说明请参阅 [PROJECT_PLAN.md](./PROJECT_PLAN.md)；数据集与线下/网盘切片管理规范请参阅 [dataset/README.md](./dataset/README.md)；Google Colab Pro 保姆级实操教程请参阅 [docs/COLAB_GUIDE.md](./docs/COLAB_GUIDE.md)。
 
 ---
 
@@ -18,7 +18,7 @@
 - **本小组独立修改与新增部分**：
   1. `src/models/attention.py` & `src/models/shufflenetv2.py`：以无侵入包装方式在 ShuffleNetV2 的 `stage2`/`stage3`/`stage4` 块后引入 **SE (Squeeze-and-Excitation)** 与 **ECA (Efficient Channel Attention)** 通道注意力模块，支持按 stage 精确消融。
   2. `src/losses.py`：实现受控单因素切换的 **Label Smoothing**、**Mixup** 与 **Logits 知识蒸馏（KL + CE，温度 `T` 与权重 `alpha` 可消融）**。
-  3. `src/dataset.py`、`scripts/pack_from_hf_colab.py`、`scripts/build_subset_and_tar.py` & `scripts/unpack_tar_dataset.py`：实现基于确定性 20% 分层采样清单（`splits/`）的 Colab 逐包筛选打包至 Google Drive 工具与高速并行解压校验工具，保证 Colab Pro、本地 RTX 5070 Ti、Kaggle 三端数据字节级一致。
+  3. `src/dataset.py`、`scripts/pack_from_hf_colab.py`、`scripts/build_subset_and_tar.py` & `scripts/unpack_tar_dataset.py`：实现基于确定性 20% 分层采样清单（`dataset/splits/`）的 Colab 逐片筛选打包至 Google Drive 工具与高速并行解压校验工具，保证 Colab Pro、本地 RTX 5070 Ti、Kaggle 三端数据字节级一致。
   4. `train.py` & `eval.py` & `src/utils.py`：实现 AMP 混合精度训练、断点续训、自动捕获 Git `commit hash`、GPU 型号、训练时长并写入 `records/experiment_log.csv`，以及跨成员一键复现评估脚本。
 
 ---
@@ -36,18 +36,18 @@ pip install -r requirements.txt
 
 ---
 
-## 3. 数据准备与官方基模核验（Google Colab Pro + Google Drive 主流程）
+## 3. 数据准备与官方基模核验（统一目录 `dataset/`）
 
-> 仓库 `splits/` 已锁死全组统一的 `train_20pct.txt`（256,000 张）与 `val_50k.txt`（50,000 张），详细图文操作见 [docs/COLAB_GUIDE.md](./docs/COLAB_GUIDE.md)。
+> 仓库 `dataset/splits/` 已锁死全组统一的 `train_20pct.txt`（256,000 张）与 `val_50k.txt`（50,000 张）；多 GB 切片 `.tar` 与本地解压目录规范见 [dataset/README.md](./dataset/README.md)（已通过 `.gitignore` 自动忽略），Colab 详细图文操作见 [docs/COLAB_GUIDE.md](./docs/COLAB_GUIDE.md)。
 
 ### 步骤 3.1：在 Colab 上先打包完整 50k 验证集到 Google Drive，并立即测官方基模 Top-1（约 4–6 分钟）
 
 直接运行 [notebooks/01_colab_pack_and_sanity_check.ipynb](./notebooks/01_colab_pack_and_sanity_check.ipynb)（需免费 HuggingFace Read Token 并已在 `ILSVRC/imagenet-1k` 页面同意协议，Google Drive 剩余空间 ≥ 40GB）：
 ```bash
-# 1) 动态拉取验证集 Parquet 分片 (~6.3GB)，严格按 splits/val_50k.txt 打包 val.tar 存 Google Drive，并同步解压到 Colab 本地盘
+# 1) 动态拉取验证集 Parquet 分片 (~6.3GB)，严格按 dataset/splits/val_50k.txt 打包 val.tar 存 Google Drive，并同步解压到 Colab 本地盘
 python scripts/pack_from_hf_colab.py \
   --stage val \
-  --splits-dir splits \
+  --splits-dir dataset/splits \
   --out-dir /content/drive/MyDrive/imagenet1k_20pct_tar \
   --tmp-dir /content/hf_tmp \
   --also-unpack-val /content/imagenet_data
@@ -55,7 +55,7 @@ python scripts/pack_from_hf_colab.py \
 # 2) 直接在 Colab 上运行官方 torchvision 预训练权重权威校验（约 2 分钟）
 python eval.py \
   --data-dir /content/imagenet_data \
-  --val-split-file splits/val_50k.txt \
+  --val-split-file dataset/splits/val_50k.txt \
   --official-sanity-check
 ```
 若输出 **Top-1 ≈ 69.36%，Top-5 ≈ 88.32%**（`num_samples: 50000`），即可 100% 确认验证集标签映射与图像预处理与官方标准零误差。（注意：此数值仅用于校验评估管线，**绝不作为实验对照基线**。）
@@ -65,21 +65,30 @@ python eval.py \
 ```bash
 python scripts/pack_from_hf_colab.py \
   --stage train \
-  --splits-dir splits \
+  --splits-dir dataset/splits \
   --out-dir /content/drive/MyDrive/imagenet1k_20pct_tar \
   --tmp-dir /content/hf_tmp
 ```
-脚本动态发现 HuggingFace `ILSVRC/imagenet-1k` 的 Parquet 分片，每次只下载 1 个 ~500MB 分片、滤出 `splits/train_20pct.txt` 对应原始 JPEG 字节写成 `train_00.tar`~`train_04.tar`（总计 ~27GB）存入 Google Drive 后立即删除临时分片，Colab 峰值本地盘仅 ~6–8GB。打包完成后可随时从 Google Drive 下载到本地，或右键共享文件夹给本地 RTX 5070 Ti 组员。
+脚本动态发现 HuggingFace `ILSVRC/imagenet-1k` 的 Parquet 分片，每次只下载 1 个 ~500MB 分片、滤出 `dataset/splits/train_20pct.txt` 对应原始 JPEG 字节写成 `train_00.tar`~`train_04.tar`（总计 ~27GB）存入 Google Drive 后立即删除临时分片，Colab 峰值本地盘仅 ~6–8GB。打包完成后可随时从 Google Drive 下载到本地，或通过移动硬盘拷贝给本地 RTX 5070 Ti 组员。
 
-### 步骤 3.3：日常在 Colab Pro / 本地 SSD 解压到高速盘
+### 步骤 3.3：日常在 Colab Pro / 本地 RTX 5070 Ti 解压到高速盘
 
-> **切勿直接在 Google Drive FUSE 挂载目录中读取零散图片！** 每次开 Colab（或本地 SSD 首次使用）先执行高速并行解压（约 3–5 分钟）：
+> **切勿直接在 Google Drive FUSE 挂载目录中读取零散图片！**
 
+- **Google Colab Pro**：每次开 Notebook 执行高速并行解压到 `/content/imagenet_data`（约 3–5 分钟）：
 ```bash
 python scripts/unpack_tar_dataset.py \
   --tar-dir /content/drive/MyDrive/imagenet1k_20pct_tar \
   --out-dir /content/imagenet_data \
   --workers 8
+```
+- **本地 RTX 5070 Ti（手动线下硬盘拷贝或网络下载）**：将 `val.tar` 与 `train_00.tar`~`train_04.tar` 放入 `dataset/tars/`，一次性解压到 `dataset/unpacked/`（详阅 [dataset/README.md](./dataset/README.md)）：
+```bash
+python scripts/unpack_tar_dataset.py \
+  --tar-dir dataset/tars \
+  --out-dir dataset/unpacked \
+  --workers 8 \
+  --verify-sha256 dataset/splits/dataset_sha256.json
 ```
 
 ---
@@ -118,8 +127,8 @@ python train.py \
   --config configs/e2a_label_smoothing.yaml \
   --data-dir /kaggle/input/imagenet-object-localization-challenge \
   --kaggle-raw \
-  --split-file splits/train_20pct.txt \
-  --val-split-file splits/val_50k.txt \
+  --split-file dataset/splits/train_20pct.txt \
+  --val-split-file dataset/splits/val_50k.txt \
   --multi-gpu \
   --resume /kaggle/working/outputs/e2a_label_smoothing/last.pth
 ```

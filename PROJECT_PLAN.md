@@ -24,7 +24,7 @@
 | 项目 | 统一固定配置 | 说明 |
 | :--- | :--- | :--- |
 | **Baseline 模型** | `torchvision.models.shufflenet_v2_x1_0`（随机初始化，2.28M 参数，0.146 GFLOPs） | 轻量级 CNN 经典标准档，速度极快且通道宽度足够支撑注意力/正则/蒸馏实验 |
-| **训练集** | ImageNet-1K **20% 分层子集**（固定 `seed=42`，每类 256 张，共 **256,000 张**） | 由仓库 `splits/train_20pct.txt` 锁死，三端字节级一致 |
+| **训练集** | ImageNet-1K **20% 分层子集**（固定 `seed=42`，每类 256 张，共 **256,000 张**） | 由仓库 `dataset/splits/train_20pct.txt` 锁死，三端字节级一致 |
 | **验证集** | ImageNet-1K **完整验证集（50,000 张，1,000 类）** | 全部正式结果与消融均在完整 5 万张验证集报告 Top-1 & Top-5 |
 | **输入预处理** | 训练：`RandomResizedCrop(224)` + `RandomHorizontalFlip` + ImageNet Normalize<br>验证：`Resize(256)` + `CenterCrop(224)` + ImageNet Normalize | 与 `torchvision` 官方评估协议严格一致 |
 | **基础训练配方** | `Epochs = 90`，`Batch Size = 256`，`SGD (momentum=0.9, lr=0.2, wd=4e-5)`，`CosineAnnealingLR` + `5 epoch linear warmup`，`AMP fp16`，`seed = 42` | 贴合 ShuffleNetV2 原论文小 weight decay（4e-5）最佳实践；单次运行约 1–1.5h (A100) / 1.5–2h (5070 Ti) / 3.5–4h (Kaggle T4×2) |
@@ -68,15 +68,15 @@
 
 为了彻底避开“Google Drive 直接读 133 万零散小图必卡死”的陷阱，并确保 **Colab Pro / 本地 5070 Ti / Kaggle** 三端使用的图片 **100% 字节级一致**：
 
-1. **确定性样本清单已锁死在 Git**：仓库 `splits/` 目录已锁定 `classes.txt`、`train_20pct.txt`（固定 `seed=42`，每类 256 张，共 256,000 张）、`val_50k.txt`（完整 50,000 张验证集）与 `dataset_sha256.json`，全组不可修改。
+1. **确定性样本清单已锁死在 Git**：仓库 `dataset/splits/` 目录已锁定 `classes.txt`、`train_20pct.txt`（固定 `seed=42`，每类 256 张，共 256,000 张）、`val_50k.txt`（完整 50,000 张验证集）与 `dataset_sha256.json`，全组不可修改（详见 [dataset/README.md](./dataset/README.md)）。
 2. **在 Google Colab 上一次性打包并上传至 Google Drive + 跑官方基模 Top-1 核验**（详见 [docs/COLAB_GUIDE.md](./docs/COLAB_GUIDE.md)）：
-   - 运行 `notebooks/01_colab_pack_and_sanity_check.ipynb`（调用 `scripts/pack_from_hf_colab.py`），严格按已锁死的 `splits/` 清单从 HuggingFace `ILSVRC/imagenet-1k` **动态发现 Parquet 分片（每片仅 ~500MB）并逐片筛选打包为无压缩 `.tar` 分片直接存入 Google Drive**（`/MyDrive/imagenet1k_20pct_tar/`），每处理完 1 个临时 Parquet 分片立刻删除，**Colab 峰值本地盘仅约 6–8GB、不爆盘、支持断连续传**。
+   - 运行 `notebooks/01_colab_pack_and_sanity_check.ipynb`（调用 `scripts/pack_from_hf_colab.py`），严格按已锁死的 `dataset/splits/` 清单从 HuggingFace `ILSVRC/imagenet-1k` **动态发现 Parquet 分片（每片仅 ~500MB）并逐片筛选打包为无压缩 `.tar` 分片直接存入 Google Drive**（`/MyDrive/imagenet1k_20pct_tar/`），每处理完 1 个临时 Parquet 分片立刻删除，**Colab 峰值本地盘仅约 6–8GB、不爆盘、支持断连续传**。
    - **第一步（约 4–6 分钟）**：先打包完整 50k 验证集 `val.tar`（~6.3GB）存入 Google Drive 并同时解压到 `/content/imagenet_data/val`，**直接在 Colab 上运行 `eval.py --official-sanity-check`** 验证官方预训练 ShuffleNetV2 x1.0 达到 **Top-1 ≈ 69.36%、Top-5 ≈ 88.32%**；
    - **第二步（约 20–35 分钟）**：逐包筛选打包 `train_00.tar` ~ `train_04.tar`（总计 ~27GB）存入 Google Drive，并自动写入 6 个 `.tar` 的 SHA256 校验值到 `dataset_sha256.json`。
 3. **三端极速复用方式（100% 字节级一致）**：
    - **你（Colab Pro 主跑）**：每次开 `notebooks/02_colab_train_eval.ipynb` 用 `scripts/unpack_tar_dataset.py` 花 3–5 分钟把 Drive 里的 6 个 `.tar` 解压到 `/content/imagenet_data` 本地高速盘训练，权重和日志自动回存 Google Drive；
-   - **本地 RTX 5070 Ti 同学（或你自己本地备份）**：直接从共享 Google Drive 文件夹下载这 6 个 `.tar` 文件（共 ~33GB），用同一条 `unpack_tar_dataset.py --verify-sha256` 解压到本地 SSD 永久复用；
-   - **无卡同学（Kaggle 免费 T4×2）**：仍可直接挂载 Kaggle 内置 `imagenet-object-localization-challenge` + 仓库里同一份 `splits/train_20pct.txt` & `splits/val_50k.txt`（零下载、图片完全一致）。
+   - **本地 RTX 5070 Ti（手动线下移动硬盘拷贝 / 网络下载）**：把 6 个 `.tar` 切片文件（共 ~33GB）手动放入 `dataset/tars/`（已 `.gitignore`，绝不入库），用 `unpack_tar_dataset.py --verify-sha256 dataset/splits/dataset_sha256.json` 解压到 `dataset/unpacked/` 永久复用；
+   - **无卡同学（Kaggle 免费 T4×2）**：仍可直接挂载 Kaggle 内置 `imagenet-object-localization-challenge` + 仓库里同一份 `dataset/splits/train_20pct.txt` & `dataset/splits/val_50k.txt`（零下载、图片完全一致）。
 
 ---
 
@@ -84,7 +84,7 @@
 
 | 阶段 | 核心目标 | 交付标志 |
 | :--- | :--- | :--- |
-| **第 1 阶段（2–3 天）** | 团队开会认领 A/B/C → 建 GitHub 仓库推入本骨架（含已锁死 `splits/`）→ 在 **Colab Pro** 运行 `01_colab_pack_and_sanity_check.ipynb` 完成官方基模 Top-1 校验与 6 个 `.tar` 打包存 Google Drive | Colab 实测官方 ShuffleNetV2 x1.0 在 50k 验证集上 Top-1 ≈ 69.36%，Drive 存好 `val.tar` + `train_00..04.tar`（~33GB） |
+| **第 1 阶段（2–3 天）** | 团队开会认领 A/B/C → 建 GitHub 仓库推入本骨架（含已锁死 `dataset/splits/`）→ 在 **Colab Pro** 运行 `01_colab_pack_and_sanity_check.ipynb` 完成官方基模 Top-1 校验与 6 个 `.tar` 打包存 Google Drive | Colab 实测官方 ShuffleNetV2 x1.0 在 50k 验证集上 Top-1 ≈ 69.36%，Drive 存好 `val.tar` + `train_00..04.tar`（~33GB） |
 | **第 2 阶段（3–4 天）** | 跑通全组统一基线 **`E0`**（90 epoch）并记录首个正式 `commit hash` 与训练曲线 | `records/experiment_log.csv` 写入 E0 完整指标，权重上传共享盘 |
 | **第 3 阶段（5–7 天）** | 三人并行在各自 Git 分支完成主改进 + 消融（`E1a/E1b`, `E2a/E2b`, `E3a/E3b`）并合并 PR | 7 组必做实验全部落表，含各自真实 `commit hash` 与训练历史 |
 | **第 4 阶段（3–4 天）** | 循环交叉复现评估（A 验 C、B 验 A、C 验 B）+ 可选跑 `E4` 三合一实验 + 用 `scripts/plot_results.py` 出图 | `docs/TEAM_ROLES_AND_CROSS_EVAL.md` 填满真实互验数据，图表全部生成 |

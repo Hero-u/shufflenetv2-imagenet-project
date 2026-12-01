@@ -13,9 +13,9 @@ git remote add origin <你的 GitHub 仓库地址>
 git push -u origin main
 ```
 
-在 Colab Pro 上完成 `.tar` 打包存入 Google Drive 后，把更新了 `tar_shards_sha256` 的 `splits/dataset_sha256.json` 同步提交回 `main` 分支（注意：**不要修改或重新生成 `classes.txt` / `train_20pct.txt` / `val_50k.txt`**）：
+在 Colab Pro 上完成 `.tar` 打包存入 Google Drive 后，把更新了 `tar_shards_sha256` 的 `dataset/splits/dataset_sha256.json` 同步提交回 `main` 分支（注意：**不要修改或重新生成 `classes.txt` / `train_20pct.txt` / `val_50k.txt`**，也**绝不要提交 `dataset/tars/` 或 `dataset/unpacked/` 下的任何大文件**）：
 ```bash
-git add splits/dataset_sha256.json
+git add dataset/splits/dataset_sha256.json
 git commit -m "data: record SHA256 digests for Colab-packed Google Drive tar shards"
 git push origin main
 ```

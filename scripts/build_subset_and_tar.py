@@ -6,10 +6,10 @@ Supports two input sources:
   2. Standard ImageNet-1K ImageFolder directory (--imagenet-root)
 
 Outputs:
-  - splits/classes.txt         (1,000 sorted wnids -> official torchvision index 0..999)
-  - splits/train_20pct.txt     (rel_path<TAB>class_idx<TAB>wnid)
-  - splits/val_50k.txt         (rel_path<TAB>class_idx<TAB>wnid)
-  - splits/dataset_sha256.json (SHA256 digests + exact image counts)
+  - dataset/splits/classes.txt         (1,000 sorted wnids -> official torchvision index 0..999)
+  - dataset/splits/train_20pct.txt     (rel_path<TAB>class_idx<TAB>wnid)
+  - dataset/splits/val_50k.txt         (rel_path<TAB>class_idx<TAB>wnid)
+  - dataset/splits/dataset_sha256.json (SHA256 digests + exact image counts)
   - out_dir/train_00.tar ... train_{K-1}.tar & out_dir/val.tar (optional with --skip-tar)
 
 The resulting ~33GB .tar shards can be published as a Private Kaggle Dataset (Plan A)
@@ -283,13 +283,13 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--splits-dir",
         type=Path,
-        default=Path("splits"),
+        default=Path("dataset/splits"),
         help="Directory to write deterministic split manifest files (commit this to Git).",
     )
     parser.add_argument(
         "--out-dir",
         type=Path,
-        default=Path("imagenet1k_20pct_tar"),
+        default=Path("dataset/tars"),
         help="Directory to write packaged .tar shards (~33GB).",
     )
     parser.add_argument(
@@ -303,7 +303,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--skip-tar",
         action="store_true",
-        help="Only generate splits/*.txt manifests without packing .tar files.",
+        help="Only generate dataset/splits/*.txt manifests without packing .tar files.",
     )
     parser.add_argument(
         "--rclone-remote",

@@ -22,13 +22,13 @@
 
 ## 2. 使用方式
 
-在项目根目录传入 `--config` 即可启动对应实验：
+在项目根目录传入 `--config` 即可启动对应实验（本地 RTX 5070 Ti 将 `--data-dir` 设为 `dataset/unpacked`，Colab Pro 设为 `/content/imagenet_data`）：
 ```bash
 # 训练
-python train.py --config configs/e1a_se_all.yaml --data-dir /content/imagenet_data
+python train.py --config configs/e1a_se_all.yaml --data-dir dataset/unpacked --split-file dataset/splits/train_20pct.txt --val-split-file dataset/splits/val_50k.txt
 
 # 跨成员独立复现评估（也可省略 --config，eval.py 会自动读取 checkpoint 内嵌配置）
-python eval.py --config configs/e1a_se_all.yaml --ckpt outputs/E1a/best.pth --data-dir /content/imagenet_data
+python eval.py --config configs/e1a_se_all.yaml --ckpt outputs/E1a/best.pth --data-dir dataset/unpacked --val-split-file dataset/splits/val_50k.txt
 ```
 
 ## 3. 修改规范

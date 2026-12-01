@@ -8,9 +8,15 @@ venv/
 # Datasets & large artifacts (never commit to git)
 data/
 datasets/
+dataset/tars/*
+!dataset/tars/.gitkeep
+dataset/unpacked/*
+!dataset/unpacked/.gitkeep
 *.tar
 *.tar.gz
 *.zip
+*.parquet
+*.done
 *.pth
 *.pt
 *.ckpt

@@ -62,7 +62,7 @@ def run_eval(
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Evaluate ShuffleNetV2 on full ImageNet-1K validation set.")
     parser.add_argument("--data-dir", type=Path, required=True, help="Root directory containing val/ or Kaggle raw root.")
-    parser.add_argument("--val-split-file", type=Path, default=None, help="Optional splits/val_50k.txt manifest.")
+    parser.add_argument("--val-split-file", type=Path, default=None, help="Optional dataset/splits/val_50k.txt manifest.")
     parser.add_argument("--kaggle-raw", action="store_true", help="Read val directly from Kaggle CLS-LOC flat layout.")
     parser.add_argument("--official-sanity-check", action="store_true", help="Evaluate official torchvision pretrained ShuffleNetV2 x1.0.")
     parser.add_argument("--ckpt", type=Path, default=None, help="Path to trained checkpoint (best.pth / last.pth).")

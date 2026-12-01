@@ -3,8 +3,8 @@
 from HuggingFace `ILSVRC/imagenet-1k` into uncompressed `.tar` shards on Google Drive.
 
 Key design guarantees:
-  1. Reads the ALREADY LOCKED `splits/train_20pct.txt` (256,000 files) and
-     `splits/val_50k.txt` (50,000 files) — never changes the split or sample set!
+  1. Reads the ALREADY LOCKED `dataset/splits/train_20pct.txt` (256,000 files) and
+     `dataset/splits/val_50k.txt` (50,000 files) — never changes the split or sample set!
   2. Dynamically lists files in `ILSVRC/imagenet-1k` via `HfApi.list_repo_files()` so it
      never breaks on shard count / filename changes (supports current HuggingFace Parquet
      shards `validation-*.parquet` / `train-*.parquet`, plus legacy `.tar.gz` fallback).
@@ -48,7 +48,7 @@ def sha256_file(path: Path, chunk_size: int = 1024 * 1024) -> str:
 
 
 def load_manifest_lookup(manifest_path: Path) -> Dict[str, str]:
-    """Build `{basename_lower: canonical_rel_path}` from a locked splits/*.txt manifest."""
+    """Build `{basename_lower: canonical_rel_path}` from a locked dataset/splits/*.txt manifest."""
     lookup: Dict[str, str] = {}
     with manifest_path.open("r", encoding="utf-8") as f:
         for line in f:
@@ -407,7 +407,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--splits-dir",
         type=Path,
-        default=Path("splits"),
+        default=Path("dataset/splits"),
         help="Directory containing locked train_20pct.txt and val_50k.txt.",
     )
     parser.add_argument(

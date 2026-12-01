@@ -2,9 +2,9 @@
 
 Supports:
   1. Unpacked ImageFolder directory (`data_dir/train/<wnid>/...`, `data_dir/val/<wnid>/...`)
-     optionally filtered/verified by `splits/train_20pct.txt` and `splits/val_50k.txt`.
+     optionally filtered/verified by `dataset/splits/train_20pct.txt` and `dataset/splits/val_50k.txt`.
   2. Direct Kaggle built-in mount (`--kaggle-raw --data-dir /kaggle/input/imagenet-object-localization-challenge`)
-     using `splits/train_20pct.txt` and `splits/val_50k.txt` (handles Kaggle's flat val/ folder seamlessly).
+     using `dataset/splits/train_20pct.txt` and `dataset/splits/val_50k.txt` (handles Kaggle's flat val/ folder seamlessly).
 
 All transforms strictly follow standard ImageNet-1K 224x224 protocol.
 """
@@ -137,7 +137,7 @@ def build_datasets(
         )
     else:
         if kaggle_raw:
-            raise ValueError("--kaggle-raw requires --split-file pointing to splits/train_20pct.txt")
+            raise ValueError("--kaggle-raw requires --split-file pointing to dataset/splits/train_20pct.txt")
         train_ds = datasets.ImageFolder(root=str(data_dir / "train"), transform=train_tf)
 
     if val_split_file is not None and Path(val_split_file).is_file():
@@ -150,7 +150,7 @@ def build_datasets(
         )
     else:
         if kaggle_raw:
-            raise ValueError("--kaggle-raw requires --val-split-file pointing to splits/val_50k.txt")
+            raise ValueError("--kaggle-raw requires --val-split-file pointing to dataset/splits/val_50k.txt")
         val_ds = datasets.ImageFolder(root=str(data_dir / "val"), transform=val_tf)
 
     return train_ds, val_ds
@@ -176,7 +176,7 @@ def build_val_loader(
         )
     else:
         if kaggle_raw:
-            raise ValueError("--kaggle-raw requires --val-split-file pointing to splits/val_50k.txt")
+            raise ValueError("--kaggle-raw requires --val-split-file pointing to dataset/splits/val_50k.txt")
         val_ds = datasets.ImageFolder(root=str(Path(data_dir) / "val"), transform=val_tf)
 
     return DataLoader(
