@@ -32,7 +32,10 @@ from typing import Dict, Iterator, List, Optional, Sequence, Set, Tuple
 import pyarrow.parquet as pq
 from tqdm import tqdm
 
-VAL_NAME_RE = re.compile(r"^(ILSVRC2012_val_\d{8})(?:_n\d{8})?(\.[A-Za-z]+)$", re.IGNORECASE)
+VAL_NAME_RE = re.compile(r"^(ILSVRC2012_val_\d{8})(?:_n\d{8})?$", re.IGNORECASE)
+TRAIN_DUP_SYNSET_RE = re.compile(r"^(n\d{8}_\d+)_n\d{8}$", re.IGNORECASE)
+TRAIN_REV_SYNSET_RE = re.compile(r"^(\d+)_(n\d{8})$", re.IGNORECASE)
+TRAIN_NUM_ONLY_RE = re.compile(r"^(\d+)$")
 HF_REPO_ID = "ILSVRC/imagenet-1k"
 
 
@@ -48,7 +51,7 @@ def sha256_file(path: Path, chunk_size: int = 1024 * 1024) -> str:
 
 
 def load_manifest_lookup(manifest_path: Path) -> Dict[str, str]:
-    """Build `{basename_lower: canonical_rel_path}` from a locked dataset/splits/*.txt manifest."""
+    """Build `{stem_lower: canonical_rel_path}` from a locked dataset/splits/*.txt manifest."""
     lookup: Dict[str, str] = {}
     with manifest_path.open("r", encoding="utf-8") as f:
         for line in f:
@@ -56,8 +59,8 @@ def load_manifest_lookup(manifest_path: Path) -> Dict[str, str]:
             if not line:
                 continue
             rel_path = line.split("\t")[0]
-            base = Path(rel_path).name.lower()
-            lookup[base] = rel_path
+            stem = Path(rel_path).stem.lower()
+            lookup[stem] = rel_path
     if not lookup:
         raise ValueError(f"Empty manifest: {manifest_path}")
     return lookup
@@ -70,13 +73,51 @@ def load_classes(splits_dir: Path) -> List[str]:
     return [line.strip() for line in classes_path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
-def canonicalize_val_basename(raw_name: str) -> str:
-    """Normalize `ILSVRC2012_val_00000001_n01751748.JPEG` -> `ilsvrc2012_val_00000001.jpeg`."""
-    base = Path(raw_name).name
-    m = VAL_NAME_RE.match(base)
+def canonicalize_val_stem(raw_name: str) -> str:
+    """Normalize `ILSVRC2012_val_00000001_n01751748.JPEG` -> `ilsvrc2012_val_00000001`."""
+    stem = Path(raw_name).stem
+    m = VAL_NAME_RE.match(stem)
     if m:
-        return f"{m.group(1)}{m.group(2)}".lower()
-    return base.lower()
+        return m.group(1).lower()
+    return stem.lower()
+
+
+def canonicalize_train_stem(
+    raw_name: str,
+    label: Optional[int] = None,
+    classes: Optional[Sequence[str]] = None,
+) -> str:
+    """Normalize HuggingFace ILSVRC/imagenet-1k train filenames to canonical `<wnid>_<id>`.
+
+    Handles all known HF / ImageNet variants:
+      - `n01440764_10027_n01440764.JPEG` -> `n01440764_10027`
+      - `10027_n01440764.JPEG`           -> `n01440764_10027`
+      - `n01440764/n01440764_10027.JPEG` -> `n01440764_10027`
+      - `10027.JPEG` (with label=0)      -> `n01440764_10027`
+    """
+    stem = Path(raw_name).stem
+    m = TRAIN_DUP_SYNSET_RE.match(stem)
+    if m:
+        return m.group(1).lower()
+    m = TRAIN_REV_SYNSET_RE.match(stem)
+    if m:
+        return f"{m.group(2)}_{m.group(1)}".lower()
+    if label is not None and classes and 0 <= label < len(classes):
+        m = TRAIN_NUM_ONLY_RE.match(stem)
+        if m:
+            return f"{classes[label]}_{m.group(1)}".lower()
+    return stem.lower()
+
+
+def _read_done_count(marker: Path) -> int:
+    try:
+        text = marker.read_text(encoding="utf-8").strip()
+        for part in text.splitlines():
+            if part.startswith("count="):
+                return int(part.split("=", 1)[1])
+    except Exception:
+        return 0
+    return 0
 
 
 def write_bytes_to_tar(tf_out: tarfile.TarFile, arcname: str, data: bytes) -> None:
@@ -233,11 +274,20 @@ def process_val(
     final_tar = out_dir / "val.tar"
     marker = out_dir / ".val.tar.done"
 
-    if final_tar.is_file() and marker.is_file() and not overwrite:
-        print(f"[SKIP] {final_tar} already completed ({marker.name} found).")
+    if (
+        final_tar.is_file()
+        and marker.is_file()
+        and not overwrite
+        and _read_done_count(marker) > 0
+        and final_tar.stat().st_size > 10240
+    ):
+        print(f"[SKIP] {final_tar} already completed ({marker.name} found, count={_read_done_count(marker):,}).")
         if also_unpack_dir is not None:
             _unpack_single_tar(final_tar, also_unpack_dir)
         return final_tar
+
+    if marker.is_file():
+        marker.unlink()
 
     fmt, remote_files = discover_repo_files("val", token=token, local_hf_dir=local_hf_dir)
     print(f"[HF] Discovered {len(remote_files)} validation {fmt} file(s) in {HF_REPO_ID}.")
@@ -258,7 +308,7 @@ def process_val(
                         sample_paths_seen.append(raw_path)
                     if not raw_path:
                         continue
-                    key = canonicalize_val_basename(raw_path)
+                    key = canonicalize_val_stem(raw_path)
                     arcname = val_lookup.get(key)
                     if arcname is None or arcname in matched:
                         continue
@@ -276,6 +326,8 @@ def process_val(
     print(f"[VAL] Sample raw paths from HF: {sample_paths_seen}")
     print(f"[VAL] Matched {len(matched):,} / {expected:,} images.")
     if len(matched) != expected:
+        if local_stage_tar.is_file():
+            local_stage_tar.unlink()
         missing = sorted(set(val_lookup.values()) - matched)[:10]
         raise RuntimeError(
             f"Validation mismatch! Matched {len(matched)}/{expected}. First missing examples: {missing}"
@@ -297,6 +349,7 @@ def process_train_parts(
     local_hf_dir: Optional[Path],
     num_output_shards: int,
     parts: Optional[List[int]],
+    classes: Optional[Sequence[str]] = None,
     overwrite: bool = False,
 ) -> List[Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -319,27 +372,49 @@ def process_train_parts(
         final_tar = out_dir / shard_name
         marker = out_dir / f".{shard_name}.done"
 
-        if final_tar.is_file() and marker.is_file() and not overwrite:
-            prev_cnt = int(marker.read_text(encoding="utf-8").strip().split("=")[-1])
+        prev_cnt = _read_done_count(marker) if marker.is_file() else 0
+        if (
+            final_tar.is_file()
+            and marker.is_file()
+            and not overwrite
+            and prev_cnt > 0
+            and final_tar.stat().st_size > 10240
+        ):
             total_matched += prev_cnt
             print(f"[SKIP] {final_tar} already completed (count={prev_cnt:,}).")
             shard_paths.append(final_tar)
             continue
 
+        if marker.is_file():
+            size_b = final_tar.stat().st_size if final_tar.is_file() else 0
+            print(
+                f"[REBUILD] Existing {shard_name} is invalid/empty (count={prev_cnt}, size={size_b:,} B); "
+                f"removing stale marker and rebuilding..."
+            )
+            marker.unlink()
+
         local_stage_tar = tmp_dir / f"{shard_name}.partial"
         matched_in_part: Set[str] = set()
+        sample_paths_seen: List[str] = []
+        rows_seen = 0
+        none_path_rows = 0
+        fail_fast_after = min(3, len(group_files))
 
         print(f"[PACK] Building {shard_name} from {len(group_files)} {fmt} shard(s) ...")
         with tarfile.open(local_stage_tar, "w") as tf_out:
-            for repo_file in tqdm(group_files, desc=f"Shard {shard_name}"):
+            for file_idx, repo_file in enumerate(tqdm(group_files, desc=f"Shard {shard_name}"), start=1):
                 local_file, should_delete = fetch_repo_file(
                     repo_file, tmp_dir=tmp_dir, token=token, local_hf_dir=local_hf_dir
                 )
                 try:
-                    for raw_path, raw_bytes, _lbl in iter_source_samples(fmt, local_file):
+                    for raw_path, raw_bytes, lbl in iter_source_samples(fmt, local_file):
+                        rows_seen += 1
                         if not raw_path:
+                            none_path_rows += 1
                             continue
-                        key = Path(raw_path).name.lower()
+                        if len(sample_paths_seen) < 5:
+                            sample_paths_seen.append(raw_path)
+                        key = canonicalize_train_stem(raw_path, label=lbl, classes=classes)
                         arcname = train_lookup.get(key)
                         if arcname is None or arcname in matched_in_part:
                             continue
@@ -348,6 +423,31 @@ def process_train_parts(
                 finally:
                     if should_delete and local_file.is_file():
                         local_file.unlink()
+
+                if file_idx == 1 and sample_paths_seen:
+                    norm_samples = [canonicalize_train_stem(p, classes=classes) for p in sample_paths_seen[:3]]
+                    print(
+                        f"[INFO] {shard_name} first-file check: matched={len(matched_in_part):,} | "
+                        f"raw={sample_paths_seen[:3]} -> norm={norm_samples}"
+                    )
+
+                if file_idx == fail_fast_after and len(matched_in_part) == 0 and rows_seen > 0:
+                    tf_out.close()
+                    if local_stage_tar.is_file():
+                        local_stage_tar.unlink()
+                    raise RuntimeError(
+                        f"Fail-fast: 0 train images matched after scanning {file_idx} {fmt} file(s) "
+                        f"({rows_seen:,} rows, {none_path_rows:,} missing-path rows). "
+                        f"Sample raw paths: {sample_paths_seen}. "
+                        f"Check filename normalization against dataset/splits/train_20pct.txt."
+                    )
+
+        if len(matched_in_part) == 0:
+            if local_stage_tar.is_file():
+                local_stage_tar.unlink()
+            raise RuntimeError(
+                f"Refusing to save empty {shard_name} (0 matched images). Sample raw paths: {sample_paths_seen}"
+            )
 
         print(f"[SAVE] Copying {local_stage_tar.name} ({len(matched_in_part):,} imgs) -> {final_tar} ...")
         shutil.copy2(local_stage_tar, final_tar)
@@ -484,6 +584,7 @@ def main() -> None:
 
     if args.stage in ("train", "all"):
         train_lookup = load_manifest_lookup(args.splits_dir / "train_20pct.txt")
+        classes = load_classes(args.splits_dir)
         process_train_parts(
             train_lookup=train_lookup,
             out_dir=args.out_dir,
@@ -492,6 +593,7 @@ def main() -> None:
             local_hf_dir=args.local_hf_dir,
             num_output_shards=args.num_train_shards,
             parts=args.train_parts,
+            classes=classes,
             overwrite=args.overwrite,
         )
 
