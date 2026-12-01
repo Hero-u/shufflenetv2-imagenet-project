@@ -1,0 +1,13 @@
+{
+  "seed": 42,
+  "samples_per_class": 256,
+  "num_classes": 1000,
+  "num_train": 256000,
+  "num_val": 50000,
+  "manifests_sha256": {
+    "classes.txt": "70002b0ff5de60a3a17a82dbfcff291931f96225ddf941ad2e182fc39e183d15",
+    "train_20pct.txt": "7b103aac1f7b0f0382bce157f7318445207721b872ac72aeb1b153a615d3cd28",
+    "val_50k.txt": "f846e8a291a55268fd9b641606ca033c8de2bbf14b3582b7f8396bb06207d101"
+  },
+  "tar_shards_sha256": {}
+}
