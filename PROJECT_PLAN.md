@@ -64,20 +64,19 @@
 
 ---
 
-## 5. 三端数据统一方案（方案 A 优先 + 方案 C 兜底）
+## 5. 三端数据统一方案（Colab 直接打包存 Google Drive 为主流程）
 
-为了彻底避开“Google Drive 直接读 133 万零散小图必卡死”的陷阱，并确保 5070 Ti / Colab Pro / Kaggle 三端使用的图片 **100% 字节级一致**：
+为了彻底避开“Google Drive 直接读 133 万零散小图必卡死”的陷阱，并确保 **Colab Pro / 本地 5070 Ti / Kaggle** 三端使用的图片 **100% 字节级一致**：
 
-1. **一次性打包（在 Kaggle 上完成，约 15 分钟）**：
-   - 运行 `notebooks/01_kaggle_pack_subset.ipynb`（调用 `scripts/build_subset_and_tar.py`），直接从 Kaggle 内置的 `imagenet-object-localization-challenge` 中按 `seed=42` 抽取每类 256 张训练图（256,000 张）+ 完整 50,000 张验证图（自动按 `LOC_val_solution.csv` 归类到 1,000 个 synset 文件夹）。
-   - 生成约 **33GB** 的 `.tar` 分片（`train_00.tar` ~ `train_07.tar` + `val.tar`）以及确定性清单 `splits/train_20pct.txt`、`splits/val_50k.txt`、`splits/classes.txt` 与 `splits/dataset_sha256.json`。
-   - 将 `splits/`（仅几 MB 的文本文件）提交至 GitHub `main` 分支锁死。
-2. **三端分发（两手准备，接口完全统一）**：
-   - **方案 A（首选：Kaggle 私有数据集，免费额度 100GB）**：将打包好的 ~33GB `.tar` 发布为团队私有 Kaggle Dataset（邀请另两位同学为 Collaborator）。
-     - Kaggle 同学：1 键挂载，零下载；
-     - Colab Pro 同学：Notebook 开机用 `kaggle datasets download` 直拉到 `/content/` 本地高速盘（约 2–4 分钟），**完全不占 Google Drive 空间**，Drive 只存每组 ~10MB 的 `.pth` 权重和 `.csv` 日志；
-     - 5070 Ti 同学：本地运行一次 `kaggle datasets download` + `scripts/unpack_tar_dataset.py` 解压到 SSD 永久复用。
-   - **方案 C（兜底：共享网盘传同一份 `.tar` 分片）**：如某位同学访问 Kaggle API 不便，直接将上述完全相同的 9 个 `.tar` 文件传至 Google Drive / 夸克 / 百度网盘，所有人用同一条 `scripts/unpack_tar_dataset.py` 解压，SHA256 完全一致。
+1. **确定性样本清单已锁死在 Git**：仓库 `splits/` 目录已锁定 `classes.txt`、`train_20pct.txt`（固定 `seed=42`，每类 256 张，共 256,000 张）、`val_50k.txt`（完整 50,000 张验证集）与 `dataset_sha256.json`，全组不可修改。
+2. **在 Google Colab 上一次性打包并上传至 Google Drive + 跑官方基模 Top-1 核验**（详见 [docs/COLAB_GUIDE.md](./docs/COLAB_GUIDE.md)）：
+   - 运行 `notebooks/01_colab_pack_and_sanity_check.ipynb`（调用 `scripts/pack_from_hf_colab.py`），严格按已锁死的 `splits/` 清单从 HuggingFace `ILSVRC/imagenet-1k` **逐包拉取、只筛选清单内图片打包为无压缩 `.tar` 分片并直接存入 Google Drive**（`/MyDrive/imagenet1k_20pct_tar/`），每处理完 1 个原压缩包立刻删除，**Colab 峰值本地盘仅约 35GB、不爆盘、支持断连续传**。
+   - **第一步（约 4–6 分钟）**：先打包完整 50k 验证集 `val.tar`（~6.3GB）存入 Google Drive 并同时解压到 `/content/imagenet_data/val`，**直接在 Colab 上运行 `eval.py --official-sanity-check`** 验证官方预训练 ShuffleNetV2 x1.0 达到 **Top-1 ≈ 69.36%、Top-5 ≈ 88.32%**；
+   - **第二步（约 20–35 分钟）**：逐包筛选打包 `train_00.tar` ~ `train_04.tar`（总计 ~27GB）存入 Google Drive，并自动写入 6 个 `.tar` 的 SHA256 校验值到 `dataset_sha256.json`。
+3. **三端极速复用方式（100% 字节级一致）**：
+   - **你（Colab Pro 主跑）**：每次开 `notebooks/02_colab_train_eval.ipynb` 用 `scripts/unpack_tar_dataset.py` 花 3–5 分钟把 Drive 里的 6 个 `.tar` 解压到 `/content/imagenet_data` 本地高速盘训练，权重和日志自动回存 Google Drive；
+   - **本地 RTX 5070 Ti 同学（或你自己本地备份）**：直接从共享 Google Drive 文件夹下载这 6 个 `.tar` 文件（共 ~33GB），用同一条 `unpack_tar_dataset.py --verify-sha256` 解压到本地 SSD 永久复用；
+   - **无卡同学（Kaggle 免费 T4×2）**：仍可直接挂载 Kaggle 内置 `imagenet-object-localization-challenge` + 仓库里同一份 `splits/train_20pct.txt` & `splits/val_50k.txt`（零下载、图片完全一致）。
 
 ---
 
@@ -85,7 +84,7 @@
 
 | 阶段 | 核心目标 | 交付标志 |
 | :--- | :--- | :--- |
-| **第 1 阶段（2–3 天）** | 团队开会认领 A/B/C → 建 GitHub 仓库推入本骨架 → Kaggle 完成 20% 子集 + 50k 验证集打包与 `splits/` 入库 → 跑通 `eval.py --official-sanity-check` | 官方 ShuffleNetV2 x1.0 在 50k 验证集上 Top-1 ≈ 69.36%，三端均成功解压数据 |
+| **第 1 阶段（2–3 天）** | 团队开会认领 A/B/C → 建 GitHub 仓库推入本骨架（含已锁死 `splits/`）→ 在 **Colab Pro** 运行 `01_colab_pack_and_sanity_check.ipynb` 完成官方基模 Top-1 校验与 6 个 `.tar` 打包存 Google Drive | Colab 实测官方 ShuffleNetV2 x1.0 在 50k 验证集上 Top-1 ≈ 69.36%，Drive 存好 `val.tar` + `train_00..04.tar`（~33GB） |
 | **第 2 阶段（3–4 天）** | 跑通全组统一基线 **`E0`**（90 epoch）并记录首个正式 `commit hash` 与训练曲线 | `records/experiment_log.csv` 写入 E0 完整指标，权重上传共享盘 |
 | **第 3 阶段（5–7 天）** | 三人并行在各自 Git 分支完成主改进 + 消融（`E1a/E1b`, `E2a/E2b`, `E3a/E3b`）并合并 PR | 7 组必做实验全部落表，含各自真实 `commit hash` 与训练历史 |
 | **第 4 阶段（3–4 天）** | 循环交叉复现评估（A 验 C、B 验 A、C 验 B）+ 可选跑 `E4` 三合一实验 + 用 `scripts/plot_results.py` 出图 | `docs/TEAM_ROLES_AND_CROSS_EVAL.md` 填满真实互验数据，图表全部生成 |

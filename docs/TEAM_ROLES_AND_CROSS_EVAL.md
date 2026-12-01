@@ -29,6 +29,6 @@
 ## 3. 团队协作与工程反思（用于报告 7.3.7 与汇报第 5 节）
 
 请结合实际过程如实记录：
-1. **统一约定落地情况**：全组如何锁死 20% 训练子集清单（`splits/train_20pct.txt`）、50k 验证集与评估脚本？官方预训练权重的 sanity-check 结果是多少？
-2. **协作中遇到的最大工程或沟通障碍**：例如（按真实经历填写）异构硬件（RTX 5070 Ti Blackwell CUDA 12.8 / Colab Pro 本地盘 I/O / Kaggle 12h 断点续训）如何排障并统一？
+1. **统一约定落地情况**：全组如何锁死 20% 训练子集清单（`splits/train_20pct.txt`）、50k 验证集（`splits/val_50k.txt`）与评估脚本？在 Colab 上通过 `pack_from_hf_colab.py` 打包至 Google Drive 后，官方预训练权重的 sanity-check 实测 Top-1 / Top-5 是多少？
+2. **协作中遇到的最大工程或沟通障碍**：例如（按真实经历填写）如何避免 Google Drive 零散小图 I/O 陷阱（通过 `.tar` 分片 + 本地 `/content/` SSD 解压解决）、异构硬件（Colab Pro A100/L4 / 本地 RTX 5070 Ti CUDA 12.8 / Kaggle 12h 断点续训）如何排障并统一？
 3. **跨成员复现的发现与改进**：交叉运行 `eval.py` 时有没有遇到路径/依赖/参数缺失，后来怎么补进 `README.md` 的？

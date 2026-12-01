@@ -6,7 +6,7 @@
 - **数据协议**：ImageNet-1K **20% 分层训练子集**（固定 `seed=42`，每类 256 张，共 256,000 张）+ **完整 50,000 张验证集**，统一 224×224 标准分辨率
 - **团队主线**：围绕轻量 CNN 在有限训练数据下的表征、泛化与跨容量迁移，设计三位成员正交的受控改进与消融实验（SE/ECA 注意力、Label Smoothing / Mixup 消融、ResNet-50 Logits 知识蒸馏）
 
-> 团队完整规划与角色认领说明请参阅 [PROJECT_PLAN.md](./PROJECT_PLAN.md)。
+> 团队完整规划与角色认领说明请参阅 [PROJECT_PLAN.md](./PROJECT_PLAN.md)；Google Colab Pro 保姆级实操教程请参阅 [docs/COLAB_GUIDE.md](./docs/COLAB_GUIDE.md)。
 
 ---
 
@@ -18,7 +18,7 @@
 - **本小组独立修改与新增部分**：
   1. `src/models/attention.py` & `src/models/shufflenetv2.py`：以无侵入包装方式在 ShuffleNetV2 的 `stage2`/`stage3`/`stage4` 块后引入 **SE (Squeeze-and-Excitation)** 与 **ECA (Efficient Channel Attention)** 通道注意力模块，支持按 stage 精确消融。
   2. `src/losses.py`：实现受控单因素切换的 **Label Smoothing**、**Mixup** 与 **Logits 知识蒸馏（KL + CE，温度 `T` 与权重 `alpha` 可消融）**。
-  3. `src/dataset.py` & `scripts/build_subset_and_tar.py`：实现确定性 20% 分层采样清单与 `.tar` 分片打包/校验工具，保证本地 GPU、Colab Pro、Kaggle 三端数据字节级一致。
+  3. `src/dataset.py`、`scripts/pack_from_hf_colab.py`、`scripts/build_subset_and_tar.py` & `scripts/unpack_tar_dataset.py`：实现基于确定性 20% 分层采样清单（`splits/`）的 Colab 逐包筛选打包至 Google Drive 工具与高速并行解压校验工具，保证 Colab Pro、本地 RTX 5070 Ti、Kaggle 三端数据字节级一致。
   4. `train.py` & `eval.py` & `src/utils.py`：实现 AMP 混合精度训练、断点续训、自动捕获 Git `commit hash`、GPU 型号、训练时长并写入 `records/experiment_log.csv`，以及跨成员一键复现评估脚本。
 
 ---
@@ -26,11 +26,8 @@
 ## 2. 环境依赖
 
 - Python >= 3.10
-- PyTorch >= 2.1（**注意**：RTX 5070 Ti / Blackwell 架构需 PyTorch >= 2.7 + CUDA 12.8 `cu128`）
+- PyTorch >= 2.1（**注意**：RTX 5070 Ti / Blackwell 架构需 PyTorch >= 2.7 + CUDA 12.8+，实测参考环境：`torch 2.11.0+cu130`、`torchvision 0.26.0+cu130`）
 - torchvision >= 0.16
-
-  "torch": "2.11.0+cu130",
-  "torchvision": "0.26.0+cu130",
 
 安装依赖：
 ```bash
@@ -39,44 +36,51 @@ pip install -r requirements.txt
 
 ---
 
-## 3. 数据准备（支持方案 A 私有 Kaggle Dataset 与方案 C 共享网盘）
+## 3. 数据准备与官方基模核验（Google Colab Pro + Google Drive 主流程）
 
-### 步骤 3.1：一次性生成 20% 分层训练集 + 全量 50k 验证集打包（在 Kaggle 上运行）
+> 仓库 `splits/` 已锁死全组统一的 `train_20pct.txt`（256,000 张）与 `val_50k.txt`（50,000 张），详细图文操作见 [docs/COLAB_GUIDE.md](./docs/COLAB_GUIDE.md)。
 
-在 Kaggle Notebook 中挂载官方数据集 `imagenet-object-localization-challenge`，运行：
+### 步骤 3.1：在 Colab 上先打包完整 50k 验证集到 Google Drive，并立即测官方基模 Top-1（约 4–6 分钟）
+
+直接运行 [notebooks/01_colab_pack_and_sanity_check.ipynb](./notebooks/01_colab_pack_and_sanity_check.ipynb)（需免费 HuggingFace Read Token 并已在 `ILSVRC/imagenet-1k` 页面同意协议，Google Drive 剩余空间 ≥ 40GB）：
 ```bash
-python scripts/build_subset_and_tar.py \
-  --kaggle-root /kaggle/input/imagenet-object-localization-challenge \
-  --out-dir /kaggle/working/imagenet1k_20pct_tar \
-  --splits-dir ./splits \
-  --samples-per-class 256 \
-  --seed 42 \
-  --num-train-shards 8
+# 1) 只拉取 ~6.3GB 验证集原包，严格按 splits/val_50k.txt 打包 val.tar 存 Google Drive，并同步解压到 Colab 本地盘
+python scripts/pack_from_hf_colab.py \
+  --stage val \
+  --splits-dir splits \
+  --out-dir /content/drive/MyDrive/imagenet1k_20pct_tar \
+  --tmp-dir /content/hf_tmp \
+  --also-unpack-val /content/imagenet_data
+
+# 2) 直接在 Colab 上运行官方 torchvision 预训练权重权威校验（约 2 分钟）
+python eval.py \
+  --data-dir /content/imagenet_data \
+  --val-split-file splits/val_50k.txt \
+  --official-sanity-check
 ```
-该命令会产出：
-1. `splits/classes.txt`、`splits/train_20pct.txt`、`splits/val_50k.txt`、`splits/dataset_sha256.json`（提交到 GitHub `main` 分支锁死）；
-2. `train_00.tar` ~ `train_07.tar` + `val.tar`（共约 33GB），可上传为**私有 Kaggle Dataset（方案 A）**或上传至**共享网盘（方案 C）**。
+若输出 **Top-1 ≈ 69.36%，Top-5 ≈ 88.32%**（`num_samples: 50000`），即可 100% 确认验证集标签映射与图像预处理与官方标准零误差。（注意：此数值仅用于校验评估管线，**绝不作为实验对照基线**。）
 
-### 步骤 3.2：在 Colab Pro / 本地 SSD 解压到高速盘
+### 步骤 3.2：在 Colab 上逐包打包 20% 训练集存入 Google Drive（一次性，约 20–35 分钟，支持断连续传）
 
-> **切勿直接在 Google Drive FUSE 挂载目录中读取零散图片！** 务必先解压到本地 `/content/imagenet_data` 或本地 NVMe SSD。
+```bash
+python scripts/pack_from_hf_colab.py \
+  --stage train \
+  --splits-dir splits \
+  --out-dir /content/drive/MyDrive/imagenet1k_20pct_tar \
+  --tmp-dir /content/hf_tmp
+```
+脚本每次只下载 1 个原包（~28GB）、滤出 `splits/train_20pct.txt` 对应图片写成 `train_00.tar`~`train_04.tar`（总计 ~27GB）存入 Google Drive 后立即删除原包，Colab 峰值本地盘仅 ~35GB。打包完成后可随时从 Google Drive 下载到本地，或右键共享文件夹给本地 RTX 5070 Ti 组员。
+
+### 步骤 3.3：日常在 Colab Pro / 本地 SSD 解压到高速盘
+
+> **切勿直接在 Google Drive FUSE 挂载目录中读取零散图片！** 每次开 Colab（或本地 SSD 首次使用）先执行高速并行解压（约 3–5 分钟）：
 
 ```bash
 python scripts/unpack_tar_dataset.py \
-  --tar-dir /path/to/downloaded_tars \
+  --tar-dir /content/drive/MyDrive/imagenet1k_20pct_tar \
   --out-dir /content/imagenet_data \
   --workers 8
 ```
-
-### 步骤 3.3：评估管线权威性核验（必做，约 2 分钟）
-
-在正式训练前，先用 `torchvision` 官方预训练权重在完整 50,000 张验证集上跑一次核验：
-```bash
-python eval.py \
-  --data-dir /content/imagenet_data \
-  --official-sanity-check
-```
-若输出 **Top-1 ≈ 69.36%，Top-5 ≈ 88.32%**，即可 100% 确认验证集标签映射与图像预处理与官方标准零误差。（注意：此数值仅用于校验评估管线，**绝不作为实验对照基线**。）
 
 ---
 

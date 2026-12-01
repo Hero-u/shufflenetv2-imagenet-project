@@ -13,10 +13,10 @@ git remote add origin <你的 GitHub 仓库地址>
 git push -u origin main
 ```
 
-完成 Kaggle 打包并把 `splits/` 拷贝回本地后，提交锁死数据清单：
+在 Colab Pro 上完成 `.tar` 打包存入 Google Drive 后，把更新了 `tar_shards_sha256` 的 `splits/dataset_sha256.json` 同步提交回 `main` 分支（注意：**不要修改或重新生成 `classes.txt` / `train_20pct.txt` / `val_50k.txt`**）：
 ```bash
-git add splits/
-git commit -m "data: lock 20pct stratified train split (seed=42) and full 50k val manifest"
+git add splits/dataset_sha256.json
+git commit -m "data: record SHA256 digests for Colab-packed Google Drive tar shards"
 git push origin main
 ```
 
