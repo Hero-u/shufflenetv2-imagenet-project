@@ -70,7 +70,7 @@
 
 1. **确定性样本清单已锁死在 Git**：仓库 `splits/` 目录已锁定 `classes.txt`、`train_20pct.txt`（固定 `seed=42`，每类 256 张，共 256,000 张）、`val_50k.txt`（完整 50,000 张验证集）与 `dataset_sha256.json`，全组不可修改。
 2. **在 Google Colab 上一次性打包并上传至 Google Drive + 跑官方基模 Top-1 核验**（详见 [docs/COLAB_GUIDE.md](./docs/COLAB_GUIDE.md)）：
-   - 运行 `notebooks/01_colab_pack_and_sanity_check.ipynb`（调用 `scripts/pack_from_hf_colab.py`），严格按已锁死的 `splits/` 清单从 HuggingFace `ILSVRC/imagenet-1k` **逐包拉取、只筛选清单内图片打包为无压缩 `.tar` 分片并直接存入 Google Drive**（`/MyDrive/imagenet1k_20pct_tar/`），每处理完 1 个原压缩包立刻删除，**Colab 峰值本地盘仅约 35GB、不爆盘、支持断连续传**。
+   - 运行 `notebooks/01_colab_pack_and_sanity_check.ipynb`（调用 `scripts/pack_from_hf_colab.py`），严格按已锁死的 `splits/` 清单从 HuggingFace `ILSVRC/imagenet-1k` **动态发现 Parquet 分片（每片仅 ~500MB）并逐片筛选打包为无压缩 `.tar` 分片直接存入 Google Drive**（`/MyDrive/imagenet1k_20pct_tar/`），每处理完 1 个临时 Parquet 分片立刻删除，**Colab 峰值本地盘仅约 6–8GB、不爆盘、支持断连续传**。
    - **第一步（约 4–6 分钟）**：先打包完整 50k 验证集 `val.tar`（~6.3GB）存入 Google Drive 并同时解压到 `/content/imagenet_data/val`，**直接在 Colab 上运行 `eval.py --official-sanity-check`** 验证官方预训练 ShuffleNetV2 x1.0 达到 **Top-1 ≈ 69.36%、Top-5 ≈ 88.32%**；
    - **第二步（约 20–35 分钟）**：逐包筛选打包 `train_00.tar` ~ `train_04.tar`（总计 ~27GB）存入 Google Drive，并自动写入 6 个 `.tar` 的 SHA256 校验值到 `dataset_sha256.json`。
 3. **三端极速复用方式（100% 字节级一致）**：

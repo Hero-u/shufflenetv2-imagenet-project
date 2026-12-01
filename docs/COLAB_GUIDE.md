@@ -39,7 +39,7 @@ python scripts/pack_from_hf_colab.py \
   --tmp-dir /content/hf_tmp \
   --also-unpack-val /content/imagenet_data
 ```
-- 只下载 ~6.3GB 的 `val_images.tar.gz`，按 `splits/val_50k.txt` 严格匹配 50,000 张图片，生成 `/content/drive/MyDrive/imagenet1k_20pct_tar/val.tar` 并自动删除原压缩包，同时解压一份到 `/content/imagenet_data/val`。
+- 只拉取 HuggingFace 上约 ~6.3GB 的 `validation-*.parquet` 分片，按 `splits/val_50k.txt` 严格匹配 50,000 张图片，生成 `/content/drive/MyDrive/imagenet1k_20pct_tar/val.tar` 并自动清理临时 Parquet 文件，同时解压一份到 `/content/imagenet_data/val`。
 
 紧接着运行单元格 5，直接在 Colab 上校验官方 `torchvision` 预训练 `ShuffleNetV2 x1.0`：
 ```bash
@@ -62,7 +62,7 @@ python scripts/pack_from_hf_colab.py \
   --out-dir /content/drive/MyDrive/imagenet1k_20pct_tar \
   --tmp-dir /content/hf_tmp
 ```
-- **为什么不会爆盘**：脚本按顺序每次只下载 1 个 `train_images_i.tar.gz`（~28GB），只筛选出在 `splits/train_20pct.txt` 中的约 51,200 张图（~5.4GB）写成 `train_0i.tar` 存入 Google Drive，然后**立刻删除原 28GB 压缩包**再处理下一份。全程 Colab 本地盘峰值仅 ~35GB。
+- **为什么不会爆盘**：脚本通过 `HfApi.list_repo_files()` 动态发现所有 `train-*.parquet` 分片（每个仅 ~500MB），按组每次只下载 1 个 Parquet 分片、用 `pyarrow` 直接提取清单内图片的原始 JPEG 字节写入本地暂存 `.tar` 后**立刻删除该 Parquet 分片**，每凑齐一组（~5.4GB）写成 `train_0i.tar` 存入 Google Drive。全程 Colab 本地盘峰值仅 ~6–8GB。
 - **支持断连续传**：每完成 1 个分片会在 Drive 目录生成 `.train_0i.tar.done` 标记。万一中途断连，重新运行同一条命令会自动跳过已完成的 `.tar` 分片！
 - 完成后，Google Drive 的 `/MyDrive/imagenet1k_20pct_tar/` 下会整齐存放：
   - `val.tar`（~6.3GB，50,000 张）

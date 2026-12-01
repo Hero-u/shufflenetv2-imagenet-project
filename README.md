@@ -44,7 +44,7 @@ pip install -r requirements.txt
 
 直接运行 [notebooks/01_colab_pack_and_sanity_check.ipynb](./notebooks/01_colab_pack_and_sanity_check.ipynb)（需免费 HuggingFace Read Token 并已在 `ILSVRC/imagenet-1k` 页面同意协议，Google Drive 剩余空间 ≥ 40GB）：
 ```bash
-# 1) 只拉取 ~6.3GB 验证集原包，严格按 splits/val_50k.txt 打包 val.tar 存 Google Drive，并同步解压到 Colab 本地盘
+# 1) 动态拉取验证集 Parquet 分片 (~6.3GB)，严格按 splits/val_50k.txt 打包 val.tar 存 Google Drive，并同步解压到 Colab 本地盘
 python scripts/pack_from_hf_colab.py \
   --stage val \
   --splits-dir splits \
@@ -60,7 +60,7 @@ python eval.py \
 ```
 若输出 **Top-1 ≈ 69.36%，Top-5 ≈ 88.32%**（`num_samples: 50000`），即可 100% 确认验证集标签映射与图像预处理与官方标准零误差。（注意：此数值仅用于校验评估管线，**绝不作为实验对照基线**。）
 
-### 步骤 3.2：在 Colab 上逐包打包 20% 训练集存入 Google Drive（一次性，约 20–35 分钟，支持断连续传）
+### 步骤 3.2：在 Colab 上逐片打包 20% 训练集存入 Google Drive（一次性，约 20–35 分钟，支持断连续传）
 
 ```bash
 python scripts/pack_from_hf_colab.py \
@@ -69,7 +69,7 @@ python scripts/pack_from_hf_colab.py \
   --out-dir /content/drive/MyDrive/imagenet1k_20pct_tar \
   --tmp-dir /content/hf_tmp
 ```
-脚本每次只下载 1 个原包（~28GB）、滤出 `splits/train_20pct.txt` 对应图片写成 `train_00.tar`~`train_04.tar`（总计 ~27GB）存入 Google Drive 后立即删除原包，Colab 峰值本地盘仅 ~35GB。打包完成后可随时从 Google Drive 下载到本地，或右键共享文件夹给本地 RTX 5070 Ti 组员。
+脚本动态发现 HuggingFace `ILSVRC/imagenet-1k` 的 Parquet 分片，每次只下载 1 个 ~500MB 分片、滤出 `splits/train_20pct.txt` 对应原始 JPEG 字节写成 `train_00.tar`~`train_04.tar`（总计 ~27GB）存入 Google Drive 后立即删除临时分片，Colab 峰值本地盘仅 ~6–8GB。打包完成后可随时从 Google Drive 下载到本地，或右键共享文件夹给本地 RTX 5070 Ti 组员。
 
 ### 步骤 3.3：日常在 Colab Pro / 本地 SSD 解压到高速盘
 
