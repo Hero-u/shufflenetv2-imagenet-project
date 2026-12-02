@@ -1,4 +1,4 @@
-# 3 人 Git 协作与 Commit Hash 记录规范
+# 4 人 Git 协作与 Commit Hash 记录规范
 
 课程要求“使用 Git 管理代码；每次正式实验必须记录 commit hash；每位成员独立分支演进并支持互验”。请全组严格遵守下述极简流程：
 
@@ -30,11 +30,12 @@ git push origin main
 
 ## 2. 基线 `E0` 与成员分支命名规范
 
-- **共享基线 `E0`（全组只跑 1 遍）**：可直接基于已推送的干净 `main` 分支启动训练（无需强制建新分支，也可建 `exp/e0-baseline` 跑完后提 PR 合并 `records/experiment_log.csv` 回 `main`）。关键是开跑前务必先执行 `git push origin main`，避免 Colab 拉到旧提交或出现 `-dirty` 标记。
-- **三位成员的改进实验（必须独立切分支，禁止多人直接向 `main` 强推）**：
-  - 成员 A：`git checkout -b feat/member-a-attention`
-  - 成员 B：`git checkout -b feat/member-b-reg`
-  - 成员 C：`git checkout -b feat/member-c-kd`
+- **共享基线 `E0`（全组只跑 1 遍，成员 A 已完成）**：直接基于干净 `main` 分支启动训练，结果已合入 `main`。
+- **四位成员的改进实验（必须独立切分支，禁止多人直接向 `main` 强推）**：
+  - 成员 A（方向 D · 注意力，已完成）：`git checkout -b feat/member-a-attention`
+  - 成员 B（方向 A · 数据增强）：`git checkout -b feat/member-b-augmentation`
+  - 成员 C（方向 C · 知识蒸馏）：`git checkout -b feat/member-c-kd`
+  - 成员 D（方向 B · 损失正则 + 报告与 PPT）：`git checkout -b feat/member-d-reg-report`
 - **接力训练原则**：组员切出自己的分支后，直接基于 `main` 的统一 60 epoch 配方**从随机初始化（from scratch）**启动对应 YAML 实验，**绝不加载 `E0/best.pth` 继续微调**。
 
 ## 3. 正式实验前的黄金法则（防止 `-dirty` Commit）

@@ -5,7 +5,7 @@
 - **代码仓库**：`https://github.com/Hero-u/shufflenetv2-imagenet-project.git`
 - **模型选型**：`ShuffleNetV2 x1.0`（2.28M 参数，0.146 GFLOPs）
 - **数据协议**：ImageNet-1K **20% 分层训练子集**（固定 `seed=42`，每类 256 张，共 256,000 张）+ **完整 50,000 张验证集**，统一 224×224 标准分辨率
-- **团队主线**：围绕轻量 CNN 在有限训练数据下的表征、泛化与跨容量迁移，设计三位成员正交的受控改进与消融实验（SE/ECA 注意力、Label Smoothing / Mixup 消融、ResNet-50 Logits 知识蒸馏）
+- **团队主线**：4 人小组分别负责任务书 A / B / C / D 四个正交改进方向——成员 A（方向 D：SE/ECA 注意力，已完成）、成员 B（方向 A：ColorJitter/RandomErasing vs Mixup 增强消融）、成员 C（方向 C：ResNet-50 Logits 知识蒸馏与温度消融）、成员 D（方向 B：Label Smoothing 损失正则 + 全组数据核验、实验报告统稿与 10 分钟 PPT 主讲）
 
 > 团队完整规划与角色认领说明请参阅 [PROJECT_PLAN.md](./PROJECT_PLAN.md)；数据集与线下/网盘切片管理规范请参阅 [dataset/README.md](./dataset/README.md)；Google Colab Pro 保姆级实操教程请参阅 [docs/COLAB_GUIDE.md](./docs/COLAB_GUIDE.md)。
 
@@ -103,44 +103,48 @@ python scripts/unpack_tar_dataset.py \
 ## 4. 训练与消融实验命令
 
 **重要规范（必读）**：
-- **Git 提交**：每次正式训练前，务必先将改动 `git commit && git push`（`E0` 可直接基于干净 `main` 跑；成员 A/B/C 各自切 `feat/member-*` 分支），避免记录中出现 `-dirty` 标记。
-- **单因素受控铁律**：`E0` 全组只需跑 **1 遍**作为唯一共享基线；其余所有改进实验（`E1a`~`E4`）**必须同样从随机初始化（from scratch、`seed=42`）跑满 60 epoch**，**严禁加载 `E0/best.pth` 继续微调**！
+- **Git 提交**：每次正式训练前，务必先将改动 `git commit && git push`（`E0` 可直接基于干净 `main` 跑；成员 A/B/C/D 各自切 `feat/member-*` 分支），避免记录中出现 `-dirty` 标记。
+- **单因素受控铁律**：`E0` 全组只需跑 **1 遍**作为唯一共享基线（已完成：`54.470%`）；其余所有改进实验（`E1a`~`E5`）**必须同样从随机初始化（from scratch、`seed=42`）跑满 60 epoch**，**严禁加载 `E0/best.pth` 继续微调**！
 - **权重共享**：每个实验的最佳权重 `outputs/<exp_id>/best.pth` 仅约 **18–21 MB**，连同 `history.csv`、`summary.json`、`config_used.yaml` 已直接纳入 Git 仓库托管（冗余的 `last.pth` 继续由 `.gitignore` 忽略），组员 `git pull` 后即可直接运行 `eval.py` 交叉复现（详见 [docs/GIT_WORKFLOW.md](./docs/GIT_WORKFLOW.md) 与 [PROJECT_PLAN.md](./PROJECT_PLAN.md)）。
 
 ```bash
-# E0: Baseline（ShuffleNetV2 x1.0 从头训练 60 epoch，分段验证 + channels_last）
+# E0: Baseline（ShuffleNetV2 x1.0 从头训练 60 epoch，分段验证 + channels_last，已完成）
 python train.py --config configs/e0_baseline.yaml --data-dir /content/imagenet_data --output-dir ./outputs
 
-# 成员 A：方向 D（通道注意力与消融）
+# 成员 A：方向 D（通道注意力与消融，已完成）
 python train.py --config configs/e1a_se_all.yaml --data-dir /content/imagenet_data --output-dir ./outputs
 python train.py --config configs/e1b_eca_ablation.yaml --data-dir /content/imagenet_data --output-dir ./outputs
 # 可选位置消融：仅 Stage 4 加 SE
 python train.py --config configs/e1c_se_stage4_ablation.yaml --data-dir /content/imagenet_data --output-dir ./outputs
 
-# 成员 B：方向 A/B（正则化与数据增强消融）
-python train.py --config configs/e2a_label_smoothing.yaml --data-dir /content/imagenet_data --output-dir ./outputs
+# 成员 B：方向 A（数据增强对比与消融）
+python train.py --config configs/e2a_aug_color_erase.yaml --data-dir /content/imagenet_data --output-dir ./outputs
 python train.py --config configs/e2b_mixup_ablation.yaml --data-dir /content/imagenet_data --output-dir ./outputs
 
 # 成员 C：方向 C（ResNet-50 知识蒸馏与温度消融）
-python train.py --config configs/e3a_kd_resnet50.yaml --data-dir /content/imagenet_data --output-dir ./outputs
-python train.py --config configs/e3b_kd_temp1_ablation.yaml --data-dir /content/imagenet_data --output-dir ./outputs
+python train.py --config configs/e3a_kd_resnet50.yaml --data-dir dataset/unpacked --output-dir ./outputs
+python train.py --config configs/e3b_kd_temp1_ablation.yaml --data-dir dataset/unpacked --output-dir ./outputs
 
-# 可选收尾：三合一最佳组合
-python train.py --config configs/e4_combined_best.yaml --data-dir /content/imagenet_data --output-dir ./outputs
+# 成员 D：方向 B（损失函数与正则化 + 数据核验 / 报告统稿 / PPT 主讲）
+python train.py --config configs/e4a_label_smoothing.yaml --data-dir /content/imagenet_data --output-dir ./outputs
+# 可选消融：Classifier Dropout
+python train.py --config configs/e4b_dropout_ablation.yaml --data-dir /content/imagenet_data --output-dir ./outputs
+
+# 可选收尾：四方向正向组合集成
+python train.py --config configs/e5_combined_best.yaml --data-dir dataset/unpacked --output-dir ./outputs
 ```
 
-### Kaggle 12 小时断点续训 & 多卡参数
+### Kaggle 免费 T4×2 训练命令（成员 B / 成员 D 适用）
 
-在 Kaggle `T4×2` 上建议开启 `--multi-gpu`，若会话中断直接传入 `--resume` 无缝续训：
+在 Kaggle `T4×2` 上开启 `--multi-gpu`，单组 60 epoch 约 4.5–6.5h 一次稳稳跑完，必要时可用 `--resume` 续训：
 ```bash
 python train.py \
-  --config configs/e2a_label_smoothing.yaml \
+  --config configs/e2a_aug_color_erase.yaml \
   --data-dir /kaggle/input/imagenet-object-localization-challenge \
   --kaggle-raw \
   --split-file dataset/splits/train_20pct.txt \
   --val-split-file dataset/splits/val_50k.txt \
-  --multi-gpu \
-  --resume /kaggle/working/outputs/e2a_label_smoothing/last.pth
+  --multi-gpu
 ```
 
 ---
@@ -178,8 +182,10 @@ python scripts/plot_results.py \
 | **E0** | 全组共享基线 | ShuffleNetV2 x1.0 Baseline | 2.279 | `ff2ea4da2a` | **54.470** | **77.990** | 基准 | `outputs/E0/best.pth` |
 | **E1a** | 成员 A | + SE (Stages 2–4) | 2.619 | `ff2ea4da2a` | **55.482** | **78.684** | **+1.012** | `outputs/E1a/best.pth` |
 | **E1b** | 成员 A | + ECA (Stages 2–4, 消融) | 2.279 | `ff2ea4da2a` | **53.732** | **77.388** | **-0.738** | `outputs/E1b/best.pth` |
-| E2a | 成员 B | + Label Smoothing (0.1) | 2.279 | `TBD` | - | - | - | 待运行 |
-| E2b | 成员 B | + Mixup (0.4, 消融/负结果验证) | 2.279 | `TBD` | - | - | - | 待运行 |
+| E2a | 成员 B | + ColorJitter(0.2) + RandomErasing(0.25) | 2.279 | `TBD` | - | - | - | 待运行 |
+| E2b | 成员 B | + Mixup (0.4, 消融/欠拟合边界验证) | 2.279 | `TBD` | - | - | - | 待运行 |
 | E3a | 成员 C | + ResNet-50 Logits KD (T=4, α=0.5) | 2.279 | `TBD` | - | - | - | 待运行 |
 | E3b | 成员 C | + KD 温度消融 (T=1, α=0.5) | 2.279 | `TBD` | - | - | - | 待运行 |
-| E4 (可选) | 全组集成 | 三合一组合 | 2.619 | `TBD` | - | - | - | 待运行 |
+| E4a | 成员 D | + Label Smoothing (0.1, 方向 B) | 2.279 | `TBD` | - | - | - | 待运行 |
+| E4b (可选) | 成员 D | + Classifier Dropout (0.2, 消融) | 2.279 | `TBD` | - | - | - | 可选 |
+| E5 (可选) | 全组集成 | 四方向正向组合 | 2.619 | `TBD` | - | - | - | 待运行 |

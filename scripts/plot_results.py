@@ -26,11 +26,13 @@ DISPLAY_LABELS: Dict[str, str] = {
     "E1a": "+ SE (Stages 2–4, r=8)",
     "E1b": "+ ECA (Stages 2–4, 消融)",
     "E1c": "+ SE (Stage 4, 位置消融)",
-    "E2a": "+ Label Smoothing (ε=0.1)",
+    "E2a": "+ ColorJitter + RandomErasing",
     "E2b": "+ Mixup (α=0.4, 消融)",
     "E3a": "+ ResNet-50 KD (T=4, α=0.5)",
     "E3b": "+ KD 温度消融 (T=1, α=0.5)",
-    "E4": "组合方案 (SE + LS + KD)",
+    "E4a": "+ Label Smoothing (ε=0.1)",
+    "E4b": "+ Dropout (p=0.2, 消融)",
+    "E5": "正向组合方案 (SE + LS + KD)",
 }
 
 # Consistent color palette across all charts
@@ -43,7 +45,9 @@ EXP_COLORS: Dict[str, str] = {
     "E2b": "#EA580C",
     "E3a": "#7C3AED",
     "E3b": "#A855F7",
-    "E4": "#0D9488",
+    "E4a": "#0D9488",
+    "E4b": "#14B8A6",
+    "E5": "#B45309",
 }
 
 

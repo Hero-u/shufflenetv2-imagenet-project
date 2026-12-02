@@ -2,7 +2,7 @@
 
 本目录存放全组统一锁定的 **ImageNet-1K（ILSVRC 2012）20% 分层训练集 + 完整 50,000 张验证集** 确定性样本清单与 SHA256 校验元数据（隶属 [dataset/](../README.md) 目录）。
 
-> **重要规范（不可修改）**：本目录所有文件已作为全组唯一数据协议锁死在 `main` 分支中。三位成员无论使用 **Google Colab Pro、本地 RTX 5070 Ti 还是 Kaggle 免费算力**，所有受控实验与交叉复现都必须严格读取本目录下的同一份清单，**禁止私自重新抽样或修改**。
+> **重要规范（不可修改）**：本目录所有文件已作为全组唯一数据协议锁死在 `main` 分支中。四位成员无论使用 **Google Colab Pro、本地 RTX 5070 Ti 还是 Kaggle 免费算力**，所有受控实验与交叉复现都必须严格读取本目录下的同一份清单，**禁止私自重新抽样或修改**。
 
 ---
 
@@ -64,10 +64,10 @@ python train.py \
   --val-split-file dataset/splits/val_50k.txt
 ```
 
-### 方式三（无卡组员可选）：Kaggle 免费算力直连内置完整 ImageNet-1K
+### 方式三（成员 B / 成员 D 可选）：Kaggle 免费算力直连内置完整 ImageNet-1K
 ```bash
 python train.py \
-  --config configs/e2a_label_smoothing.yaml \
+  --config configs/e2a_aug_color_erase.yaml \
   --data-dir /kaggle/input/imagenet-object-localization-challenge \
   --kaggle-raw \
   --split-file dataset/splits/train_20pct.txt \

@@ -79,7 +79,7 @@ python scripts/pack_from_hf_colab.py \
 
 ## 三、日常训练流程（含首次跑基线 `E0` 的 4 步实操）
 
-> **首次跑共享基线 `E0` 前**：先在本地执行 `git push origin main`，确保 GitHub `main` 是最新干净 commit（无需新建分支，直接用 `BRANCH = "main"` 即可；后续三位成员各自的改进实验再切 `feat/member-a/b/c-*` 分支）。`E0` 全组只跑 **1 遍**，其他组员无需重跑。
+> **首次跑共享基线 `E0` 前**：先在本地执行 `git push origin main`，确保 GitHub `main` 是最新干净 commit（无需新建分支，直接用 `BRANCH = "main"` 即可；后续四位成员各自的改进实验再切 `feat/member-a/b/c/d-*` 分支）。`E0` 全组只跑 **1 遍**（已完成：`54.470%`），其他组员无需重跑。
 
 打开 [notebooks/02_colab_train_eval.ipynb](../notebooks/02_colab_train_eval.ipynb)（推荐 GPU 选 `A100`，其次 `L4`）：
 

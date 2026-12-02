@@ -16,6 +16,6 @@
 
 1. **自动写入**：每次运行 `train.py` 结束时，脚本会自动把本次实验的最佳验证集 Top-1/Top-5、参数量、训练耗时、GPU 型号与当前 Git Commit Hash 追加写入 `--log-csv` 指定的 CSV 文件中（默认即 `records/experiment_log.csv`）。
 2. **禁止手动篡改指标**：所有数字必须来自真实训练/评估输出；严禁填入论文官方数字充当自训基线。
-3. **多人合并方式**：由于三位成员在不同设备（Colab / Kaggle / 本地 5070 Ti）跑实验，每次正式实验完成后，把自己新增的那一行合并到仓库的 `records/experiment_log.csv` 并随 PR 一起提交即可。
+3. **多人合并方式**：由于四位成员在不同设备（Colab / Kaggle / 本地 5070 Ti）跑实验，每次正式实验完成后，把自己新增的那一行合并到仓库的 `records/experiment_log.csv` 并随 PR 一起提交，由成员 D 统一核验汇总。
 4. **一键出图**：汇总完成后在根目录运行 `python scripts/plot_results.py` 即可自动基于本表生成对比柱状图与参数-精度权衡图。
 

@@ -1,22 +1,24 @@
-# `configs/` 实验配置文件说明
+# `configs/` 实验配置文件说明（4 人 A/B/C/D 四方向版）
 
 本目录存放所有受控实验与消融实验的 YAML 配置文件。全组通过切换 `--config configs/<文件名>.yaml` 保证**每次只改变一个主要因素**，其余超参（60 epoch、Batch Size 256、SGD lr=0.2、momentum=0.9、weight_decay=4e-5、CosineAnnealingLR + 3 epoch warmup、分段验证 `val_freq=5` / 最后 10 轮每轮验证、seed=42、输入 224×224）完全一致。
 
 ---
 
-## 1. 配置文件清单与分工对应
+## 1. 配置文件清单与 4 人分工对应
 
 | 配置文件 | 实验编号 | 负责角色 | 相对 E0 的唯一受控改动 | 角色定位 |
 | :--- | :---: | :---: | :--- | :--- |
-| `e0_baseline.yaml` | **E0** | 全组共享 | 无（标准 `ShuffleNetV2 x1.0` 从头训练） | 唯一对照基线（必做） |
-| `e1a_se_all.yaml` | **E1a** | 成员 A | 在 `stage2/3/4` 每个块后加入 SE 通道注意力（`reduction=8`） | 方向 D 主改进（必做） |
-| `e1b_eca_ablation.yaml` | **E1b** | 成员 A | 将 SE 替换为无降维 1D 卷积 ECA（全网仅增 72 参数） | 方向 D 参数开销消融（必做） |
-| `e1c_se_stage4_ablation.yaml` | **E1c** | 成员 A | 仅在高层语义 `stage4` 加入 SE 注意力 | 方向 D 插入位置消融（可选） |
-| `e2a_label_smoothing.yaml` | **E2a** | 成员 B | 交叉熵加入 Label Smoothing（`epsilon=0.1`） | 方向 A/B 主改进（必做） |
-| `e2b_mixup_ablation.yaml` | **E2b** | 成员 B | 加入强 Mixup（`alpha=0.4`，不加 LS） | 方向 A/B 消融 / 轻量模型欠拟合负结果验证（必做） |
-| `e3a_kd_resnet50.yaml` | **E3a** | 成员 C | 冻结预训练 ResNet-50 教师 Logits 蒸馏（`T=4.0, alpha=0.5`） | 方向 C 主改进，推理零开销（必做） |
-| `e3b_kd_temp1_ablation.yaml` | **E3b** | 成员 C | 去除温度平滑（`T=1.0, alpha=0.5`） | 方向 C 温度暗知识消融（必做） |
-| `e4_combined_best.yaml` | **E4** | 全组集成 | 叠加 `SE + Label Smoothing + ResNet-50 KD`（如 ECA 更优可改 `eca`） | 三合一收尾组合（视算力可选） |
+| `e0_baseline.yaml` | **E0** | 全组共享（成员 A 已完成） | 无（标准 `ShuffleNetV2 x1.0` 从头训练） | 唯一对照基线（已完成：`54.470%`） |
+| `e1a_se_all.yaml` | **E1a** | 成员 A（方向 D） | 在 `stage2/3/4` 每个块后加入 SE 通道注意力（`reduction=8`） | 方向 D 主改进（已完成：`55.482%`，+1.012%） |
+| `e1b_eca_ablation.yaml` | **E1b** | 成员 A（方向 D） | 将 SE 替换为无降维 1D 卷积 ECA（全网仅增 72 参数） | 方向 D 消融 / 诚实负结果（已完成：`53.732%`，-0.738%） |
+| `e1c_se_stage4_ablation.yaml` | **E1c** | 成员 A（方向 D） | 仅在高层语义 `stage4` 加入 SE 注意力 | 方向 D 插入位置消融（可选） |
+| `e2a_aug_color_erase.yaml` | **E2a** | 成员 B（方向 A） | 加入温和视觉增强 `ColorJitter(0.2) + RandomErasing(0.25)` | 方向 A 数据增强主改进（必做） |
+| `e2b_mixup_ablation.yaml` | **E2b** | 成员 B（方向 A） | 加入强样本混合 `Mixup(alpha=0.4)` | 方向 A 消融 / 轻量模型欠拟合边界验证（必做） |
+| `e3a_kd_resnet50.yaml` | **E3a** | 成员 C（方向 C） | 冻结预训练 ResNet-50 教师 Logits 蒸馏（`T=4.0, alpha=0.5`） | 方向 C 主改进，推理零开销（必做） |
+| `e3b_kd_temp1_ablation.yaml` | **E3b** | 成员 C（方向 C） | 去除温度平滑（`T=1.0, alpha=0.5`） | 方向 C 温度暗知识消融（必做） |
+| `e4a_label_smoothing.yaml` | **E4a** | 成员 D（方向 B） | 交叉熵引入 `Label Smoothing(epsilon=0.1)` | 方向 B 损失正则主改进（必做，轻量零开销） |
+| `e4b_dropout_ablation.yaml` | **E4b** | 成员 D（方向 B） | 分类头前加入 `Dropout(p=0.2)` | 方向 B 正则消融（可选） |
+| `e5_combined_best.yaml` | **E5** | 全组集成（可选） | 叠加各方向验证有效的正向改动（跑前关闭无效项） | 正向组合收尾实验（视算力可选） |
 
 ---
 
@@ -25,7 +27,7 @@
 在项目根目录传入 `--config` 即可启动对应实验（本地 RTX 5070 Ti 将 `--data-dir` 设为 `dataset/unpacked`，Colab Pro 设为 `/content/imagenet_data`）：
 ```bash
 # 训练
-python train.py --config configs/e1a_se_all.yaml --data-dir dataset/unpacked --split-file dataset/splits/train_20pct.txt --val-split-file dataset/splits/val_50k.txt
+python train.py --config configs/e4a_label_smoothing.yaml --data-dir dataset/unpacked --split-file dataset/splits/train_20pct.txt --val-split-file dataset/splits/val_50k.txt
 
 # 跨成员独立复现评估（也可省略 --config，eval.py 会自动读取 checkpoint 内嵌配置）
 python eval.py --config configs/e1a_se_all.yaml --ckpt outputs/E1a/best.pth --data-dir dataset/unpacked --val-split-file dataset/splits/val_50k.txt

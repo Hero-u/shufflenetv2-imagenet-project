@@ -1,14 +1,14 @@
 experiment:
-  id: E4
-  member: "全组集成(可选)"
-  name: "ShuffleNetV2 x1.0 + SE + Label Smoothing + ResNet-50 KD"
-  change_description: "三合一组合（可选收尾）：叠加三位成员验证有效的正向改动，检验可叠加性（若 ECA 优于 SE 可将 attention_type 改为 eca）"
+  id: E4a
+  member: "成员 D"
+  name: "ShuffleNetV2 x1.0 + Label Smoothing (0.1)"
+  change_description: "成员 D（方向 B 损失与正则化）：仅在交叉熵中引入 Label Smoothing (epsilon=0.1) 缓解 20% 子集过拟合，其余与 E0 完全一致"
 
 model:
   arch: shufflenet_v2_x1_0
   num_classes: 1000
-  attention_type: se
-  attention_stages: [stage2, stage3, stage4]
+  attention_type: none
+  attention_stages: []
   se_reduction: 8
   dropout: 0.0
 
@@ -34,7 +34,7 @@ loss:
   label_smoothing: 0.1
 
 kd:
-  enabled: true
+  enabled: false
   teacher: resnet50
   temperature: 4.0
   alpha: 0.5
