@@ -1,0 +1,18 @@
+{
+  "experiment_id": "E1b",
+  "member": "成员 A",
+  "name": "ShuffleNetV2 x1.0 + ECA (Stages 2-4, 消融)",
+  "change_description": "成员 A 消融：将 SE 替换为无降维 1D 卷积 ECA 注意力（全网仅增 72 个参数），对比参数开销与精度",
+  "seed": 42,
+  "gpu": "NVIDIA L4",
+  "elapsed_seconds": 25011.5,
+  "train_samples": 256000,
+  "val_samples": 50000,
+  "epochs": 60,
+  "img_size": 224,
+  "params_m": 2.2787,
+  "best_epoch": 60,
+  "best_top1": 53.732,
+  "best_top5": 77.388,
+  "commit": "ff2ea4da2a"
+}

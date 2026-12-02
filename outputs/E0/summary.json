@@ -1,0 +1,18 @@
+{
+  "experiment_id": "E0",
+  "member": "全组共享基线",
+  "name": "ShuffleNetV2 x1.0 Baseline",
+  "change_description": "标准 torchvision ShuffleNetV2 x1.0 从头训练（无额外注意力、无平滑、无蒸馏）",
+  "seed": 42,
+  "gpu": "NVIDIA L4",
+  "elapsed_seconds": 24368.2,
+  "train_samples": 256000,
+  "val_samples": 50000,
+  "epochs": 60,
+  "img_size": 224,
+  "params_m": 2.2786,
+  "best_epoch": 60,
+  "best_top1": 54.47,
+  "best_top5": 77.99,
+  "commit": "ff2ea4da2a"
+}

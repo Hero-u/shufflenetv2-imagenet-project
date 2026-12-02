@@ -48,15 +48,15 @@ git push -u origin feat/member-a-attention
 # 此时再在 Colab / Kaggle 中 git pull 并启动 train.py！
 ```
 
-## 4. 实验结束后回传记录、权重分发与合并 PR
+## 4. 实验结束后回传记录、最佳权重提交与合并 PR
 
-1. **轻量文本进 Git，模型权重走 Drive / GitHub Releases**：
-   - 每个实验的 `best.pth` / `last.pth` 约 **18–21 MB**，已由 `.gitignore` 屏蔽，**不要直接 `git add -f` 提交进 Git 历史**；请把 `best.pth` 放进团队共享 **Google Drive**（`imagenet_shufflenetv2_outputs/`）或在 GitHub 仓库右侧 **Releases** 中作为附件上传供组员下载复核；
-   - 仅将本次训练新增的 `records/experiment_log.csv` 行与文档更新提交到自己的分支：
+1. **最佳权重 `best.pth` 与日志随分支提交，忽略冗余 `last.pth`**：
+   - 每个实验的 `outputs/<exp_id>/best.pth` 仅约 **17.6–20.2 MB**，`.gitignore` 已放行 `outputs/*/best.pth`、`history.csv`、`summary.json`、`config_used.yaml`（并继续屏蔽重复的 `last.pth`），方便组员 `git pull` 后直接跑 `eval.py` 交叉复现；
+   - 将新增的 `records/experiment_log.csv` 行、`outputs/<exp_id>/` 产物与图表提交到自己的分支：
    ```bash
-   git add records/experiment_log.csv
-   git commit -m "results(e1a): log E1a SE attention 60ep metrics on full 50k val"
+   git add records/experiment_log.csv outputs/E1a/best.pth outputs/E1a/history.csv outputs/E1a/summary.json outputs/E1a/config_used.yaml
+   git commit -m "results(e1a): log E1a SE attention 60ep metrics and best.pth"
    git push
    ```
-2. 在 GitHub 上提 Pull Request 合并到 `main`，由**负责交叉复现的另一位成员**下载对应 `best.pth` 跑完 `eval.py` 核对无误后点击 Merge！
+2. 在 GitHub 上提 Pull Request 合并到 `main`，由**负责交叉复现的另一位成员**直接运行 `eval.py --ckpt outputs/<exp_id>/best.pth` 核对无误后点击 Merge！
 3. GitHub 的提交历史与 PR 记录本身就是课程评分第 4 项（团队分工与可复现性）的最硬核证据。

@@ -105,7 +105,7 @@ python scripts/unpack_tar_dataset.py \
 **重要规范（必读）**：
 - **Git 提交**：每次正式训练前，务必先将改动 `git commit && git push`（`E0` 可直接基于干净 `main` 跑；成员 A/B/C 各自切 `feat/member-*` 分支），避免记录中出现 `-dirty` 标记。
 - **单因素受控铁律**：`E0` 全组只需跑 **1 遍**作为唯一共享基线；其余所有改进实验（`E1a`~`E4`）**必须同样从随机初始化（from scratch、`seed=42`）跑满 60 epoch**，**严禁加载 `E0/best.pth` 继续微调**！
-- **权重分发**：单个 `best.pth` 约 **18–21 MB**，不直接提交进 Git，统一通过 Google Drive 共享目录或 GitHub Releases 附件分发供跨成员交叉评估（详见 [docs/GIT_WORKFLOW.md](./docs/GIT_WORKFLOW.md) 与 [PROJECT_PLAN.md](./PROJECT_PLAN.md)）。
+- **权重共享**：每个实验的最佳权重 `outputs/<exp_id>/best.pth` 仅约 **18–21 MB**，连同 `history.csv`、`summary.json`、`config_used.yaml` 已直接纳入 Git 仓库托管（冗余的 `last.pth` 继续由 `.gitignore` 忽略），组员 `git pull` 后即可直接运行 `eval.py` 交叉复现（详见 [docs/GIT_WORKFLOW.md](./docs/GIT_WORKFLOW.md) 与 [PROJECT_PLAN.md](./PROJECT_PLAN.md)）。
 
 ```bash
 # E0: Baseline（ShuffleNetV2 x1.0 从头训练 60 epoch，分段验证 + channels_last）
@@ -169,15 +169,17 @@ python scripts/plot_results.py \
 
 ---
 
-## 7. 关键实验 Commit Hash 索引（实验完成后填写）
+## 7. 关键实验 Commit Hash 与实测结果索引
 
-| 实验编号 | 负责成员 | 配置说明 | Commit Hash | Top-1 (%) | Top-5 (%) |
-| :--- | :--- | :--- | :--- | :---: | :---: |
-| E0 | TBD | ShuffleNetV2 x1.0 Baseline | `TBD` | - | - |
-| E1a | 成员 A | + SE (Stages 2–4) | `TBD` | - | - |
-| E1b | 成员 A | + ECA (Stages 2–4, 消融) | `TBD` | - | - |
-| E2a | 成员 B | + Label Smoothing (0.1) | `TBD` | - | - |
-| E2b | 成员 B | + Mixup (0.4, 消融/负结果验证) | `TBD` | - | - |
-| E3a | 成员 C | + ResNet-50 Logits KD (T=4, α=0.5) | `TBD` | - | - |
-| E3b | 成员 C | + KD 温度消融 (T=1, α=0.5) | `TBD` | - | - |
-| E4 (可选) | TBD | 三合一组合 | `TBD` | - | - |
+> 评估管线官方权重权威校验（Colab，50,000 张验证集）：`Top-1 = 69.348%`，`Top-5 = 88.310%`（与官方 69.36% / 88.32% 误差仅 0.014%）。
+
+| 实验编号 | 负责成员 | 配置说明 | 参数量 (M) | Commit Hash | Top-1 (%) | Top-5 (%) | 相对 E0 (Top-1) | 权重路径 |
+| :--- | :--- | :--- | :---: | :--- | :---: | :---: | :---: | :--- |
+| **E0** | 全组共享基线 | ShuffleNetV2 x1.0 Baseline | 2.279 | `ff2ea4da2a` | **54.470** | **77.990** | 基准 | `outputs/E0/best.pth` |
+| **E1a** | 成员 A | + SE (Stages 2–4) | 2.619 | `ff2ea4da2a` | **55.482** | **78.684** | **+1.012** | `outputs/E1a/best.pth` |
+| **E1b** | 成员 A | + ECA (Stages 2–4, 消融) | 2.279 | `ff2ea4da2a` | **53.732** | **77.388** | **-0.738** | `outputs/E1b/best.pth` |
+| E2a | 成员 B | + Label Smoothing (0.1) | 2.279 | `TBD` | - | - | - | 待运行 |
+| E2b | 成员 B | + Mixup (0.4, 消融/负结果验证) | 2.279 | `TBD` | - | - | - | 待运行 |
+| E3a | 成员 C | + ResNet-50 Logits KD (T=4, α=0.5) | 2.279 | `TBD` | - | - | - | 待运行 |
+| E3b | 成员 C | + KD 温度消融 (T=1, α=0.5) | 2.279 | `TBD` | - | - | - | 待运行 |
+| E4 (可选) | 全组集成 | 三合一组合 | 2.619 | `TBD` | - | - | - | 待运行 |

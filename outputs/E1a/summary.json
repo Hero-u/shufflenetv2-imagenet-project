@@ -1,0 +1,18 @@
+{
+  "experiment_id": "E1a",
+  "member": "成员 A",
+  "name": "ShuffleNetV2 x1.0 + SE (Stages 2-4)",
+  "change_description": "仅在 Stages 2-4 每个 InvertedResidual 后加入 SE 通道注意力 (reduction=8)，其余与 E0 完全一致",
+  "seed": 42,
+  "gpu": "NVIDIA L4",
+  "elapsed_seconds": 24784.5,
+  "train_samples": 256000,
+  "val_samples": 50000,
+  "epochs": 60,
+  "img_size": 224,
+  "params_m": 2.6192,
+  "best_epoch": 60,
+  "best_top1": 55.482,
+  "best_top5": 78.684,
+  "commit": "ff2ea4da2a"
+}

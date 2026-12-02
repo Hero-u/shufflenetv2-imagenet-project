@@ -5,7 +5,7 @@ __pycache__/
 .venv/
 venv/
 
-# Datasets & large artifacts (never commit to git)
+# Datasets & large archives (never commit to git)
 data/
 datasets/
 dataset/tars/*
@@ -17,10 +17,16 @@ dataset/unpacked/*
 *.zip
 *.parquet
 *.done
-*.pth
-*.pt
-*.ckpt
-outputs/
+
+# Checkpoints & outputs:
+# Keep compact outputs/<exp_id>/best.pth (~18-21MB) + logs tracked for team cross-evaluation,
+# while ignoring duplicate last.pth and temporary checkpoint folders.
+outputs/*/*
+!outputs/*/best.pth
+!outputs/*/history.csv
+!outputs/*/summary.json
+!outputs/*/config_used.yaml
+outputs/*/last.pth
 checkpoints/
 runs/
 *.log

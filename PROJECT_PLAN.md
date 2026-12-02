@@ -39,10 +39,10 @@
 
 | 实验编号 | 负责角色 | 所属方向 | 单一改动说明（相对 E0） | 预期效果与分析价值 | 配置文件 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Sanity** | 全组共享 | 管线核验 | 仅评估官方预训练权重（不作对照基线） | 验证 50k 验证集 Top-1 ≈ 69.36%，证明评估零 Bug | `eval.py --official-sanity-check` |
-| **E0** | 统筹/基线 | Baseline | `ShuffleNetV2 x1.0` 从头训练 60 epoch | 全组唯一受控对照基线（预期 Top-1 ~46%–52%） | `configs/e0_baseline.yaml` |
-| **E1a** | **成员 A** | 方向 D：特征表达 | 在 Stages 2–4 所有 block 后加入 **SE 通道注意力**（`reduction=8`） | 仅增 ~0.34M 参数、几乎零 FLOPs，增强跨通道重标定 | `configs/e1a_se_all.yaml` |
-| **E1b** | **成员 A** | 方向 D 消融 | 改用无降维超轻量 **ECA 注意力**（全网仅增 **72 个参数**！）或仅 Stage 4 加 SE（`e1c`） | 消融注意力参数开销与插入位置，量化“参数-精度”权衡 | `configs/e1b_eca_ablation.yaml` |
+| **Sanity** | 全组共享 | 管线核验 | 仅评估官方预训练权重（不作对照基线） | **已完成**：实测 Top-1 = **69.348%** / Top-5 = **88.310%**，证明评估零 Bug | `eval.py --official-sanity-check` |
+| **E0** | 统筹/基线 | Baseline | `ShuffleNetV2 x1.0` 从头训练 60 epoch | **已完成（NVIDIA L4）**：Top-1 = **54.470%** / Top-5 = **77.990%**（`outputs/E0/best.pth`） | `configs/e0_baseline.yaml` |
+| **E1a** | **成员 A** | 方向 D：特征表达 | 在 Stages 2–4 所有 block 后加入 **SE 通道注意力**（`reduction=8`） | **已完成（NVIDIA L4）**：Top-1 = **55.482%**（**+1.012%**）/ Top-5 = **78.684%**（+0.694%），仅增 0.341M 参数 | `configs/e1a_se_all.yaml` |
+| **E1b** | **成员 A** | 方向 D 消融 | 改用无降维超轻量 **ECA 注意力**（全网仅增 **72 个参数**！） | **已完成（NVIDIA L4）**：Top-1 = **53.732%**（**-0.738%**）/ Top-5 = **77.388%**——极佳诚实负结果：验证了 `channel_shuffle` 打散相邻通道后局部 1D 卷积失效的机理 | `configs/e1b_eca_ablation.yaml` |
 | **E2a** | **成员 B** | 方向 A/B：正则与增强 | 交叉熵引入 **Label Smoothing（ε=0.1）** | 缓解每类 256 张图时的过拟合，提升泛化与校准度 | `configs/e2a_label_smoothing.yaml` |
 | **E2b** | **成员 B** | 方向 A/B 消融/负结果对照 | 引入较强 **Mixup（α=0.4）**（不加 LS） | **极佳的诚实负结果/边界分析候选**：2.28M 轻量模型在强样本混合下易出现欠拟合、训练收敛变慢或掉点，可直接支撑作业 8.4 必报的失败/无提升分析 | `configs/e2b_mixup_ablation.yaml` |
 | **E3a** | **成员 C** | 方向 C：知识蒸馏 | 冻结 `torchvision` 预训练 **ResNet-50** 教师，施加 **Logits KL 蒸馏**（`T=4.0, α=0.5`） | **推理阶段 0 额外参数、0 额外 FLOPs**，在 20% 子集上预期提分最显著 | `configs/e3a_kd_resnet50.yaml` |
@@ -70,13 +70,13 @@
    - 另两位成员做各自改进实验（`E1a/E1b`、`E2a/E2b`、`E3a/E3b`）时，**必须同样从随机初始化（from scratch、`seed=42`）跑满 60 epoch**，仅通过切换 `--config configs/e*.yaml` 改变单一受控因素；
    - 若加载已训 60 轮的 `E0` 权重接着练，会变成“基线 60 轮 vs 改进 120 轮”，直接破坏控制变量原则（且 SE/ECA 改动了网络结构也无法直接续训）。
    - `E0/best.pth`（以及各成员产出的 `best.pth`）的用途是**跨设备独立评估复现（`eval.py`）与结题归档**。
-3. **模型权重体积与团队分发规范**：
-   - `ShuffleNetV2 x1.0` 单个 `best.pth` / `last.pth`（含权重与 SGD 动量状态）仅约 **18–21 MB**；`history.csv` / `summary.json` 仅 **5–20 KB**；
-   - **不要直接将 `.pth` 提交进 Git 历史**（`.gitignore` 已屏蔽，避免仓库膨胀拖慢 `git clone`）；请通过 **Google Drive 共享文件夹**（`/MyDrive/imagenet_shufflenetv2_outputs/`）或 **GitHub Releases 附件** 分发 `best.pth`，仅将轻量的 `records/experiment_log.csv`、文档与互验结果提交到 Git。
+3. **模型权重体积与团队共享规范**：
+   - `ShuffleNetV2 x1.0` 单个 `best.pth`（含权重与 SGD 动量状态）仅约 **17.6–20.2 MB**；`history.csv` / `summary.json` 仅 **~3 KB**；
+   - 经团队约定，精简的最佳权重 `outputs/<exp_id>/best.pth` 连同 `history.csv`、`summary.json`、`config_used.yaml` 与 `figures/*.png` **直接提交至 GitHub 仓库托管**（冗余的 `last.pth` 继续由 `.gitignore` 忽略），组员 `git pull` 后即可直接运行 `eval.py` 交叉复现，同时也在 Google Drive（`imagenet_shufflenetv2_outputs/`）保留云端备份。
 4. **给组员接力的三项分发清单**：
-   - **代码与锁死清单**：GitHub `main` 分支（`https://github.com/Hero-u/shufflenetv2-imagenet-project.git`）；
+   - **代码、锁死清单与已训权重**：GitHub `main` 分支（`https://github.com/Hero-u/shufflenetv2-imagenet-project.git`，含 `outputs/E0/best.pth`、`outputs/E1a/best.pth`、`outputs/E1b/best.pth`）；
    - **34GB `.tar` 切片**：Google Drive `imagenet1k_20pct_tar/` 共享或移动硬盘拷给 RTX 5070 Ti 同学放 `dataset/tars/`（Kaggle 同学零下载直挂内置数据）；
-   - **`best.pth` 权重**：通过共享 Drive 或 GitHub Releases 交付给负责交叉验证的组员运行 `eval.py`。
+   - **交叉评估验证**：组员拉取仓库后直接用 `python eval.py --ckpt outputs/E1a/best.pth ...` 即可独立复现完整 50k 验证集指标。
 
 ---
 

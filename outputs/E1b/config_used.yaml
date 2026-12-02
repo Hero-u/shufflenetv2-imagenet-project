@@ -1,0 +1,38 @@
+experiment:
+  id: E1b
+  member: 成员 A
+  name: ShuffleNetV2 x1.0 + ECA (Stages 2-4, 消融)
+  change_description: 成员 A 消融：将 SE 替换为无降维 1D 卷积 ECA 注意力（全网仅增 72 个参数），对比参数开销与精度
+model:
+  arch: shufflenet_v2_x1_0
+  num_classes: 1000
+  attention_type: eca
+  attention_stages:
+  - stage2
+  - stage3
+  - stage4
+  se_reduction: 8
+  dropout: 0.0
+train:
+  epochs: 60
+  batch_size: 256
+  img_size: 224
+  seed: 42
+  lr: 0.2
+  momentum: 0.9
+  weight_decay: 4.0e-05
+  warmup_epochs: 3
+  val_freq: 5
+  val_last_n: 10
+  nesterov: false
+augmentation:
+  color_jitter: 0.0
+  random_erasing: 0.0
+  mixup_alpha: 0.0
+loss:
+  label_smoothing: 0.0
+kd:
+  enabled: false
+  teacher: resnet50
+  temperature: 4.0
+  alpha: 0.5

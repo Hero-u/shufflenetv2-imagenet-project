@@ -103,9 +103,8 @@ python scripts/pack_from_hf_colab.py \
    RESUME_CKPT = "/content/drive/MyDrive/imagenet_shufflenetv2_outputs/E0/last.pth"
    ```
    运行即可从中断的下一个 epoch 无缝继续，训练累计耗时与最佳精度全部自动继承！
-5. **实验结束回传 Git 与分发权重**：
-   - 把 Drive 中 `experiment_log.csv` 新增的那一行合并进仓库的 `records/experiment_log.csv` 并 `git commit && git push`；
-   - `.pth` 权重不要直接 commit 进 Git，直接共享 Google Drive 的 `imagenet_shufflenetv2_outputs/` 文件夹或上传到 GitHub **Releases** 附件供组员交叉复现（`eval.py`）；
+5. **实验结束回传 Git 与最佳权重提交**：
+   - 把 Drive 中 `experiment_log.csv` 新增行合并进仓库 `records/experiment_log.csv`，并将精简的 `outputs/<实验编号>/{best.pth,history.csv,summary.json,config_used.yaml}`（`best.pth` 仅约 17.6–20.2 MB，冗余的 `last.pth` 仍由 `.gitignore` 忽略）一起提交推送到 GitHub，方便组员 `git pull` 后直接跑 `eval.py` 交叉复现；
    - **提醒组员**：做改进实验时一律从随机初始化跑满 60 epoch，**切勿加载 `E0/best.pth` 继续微调**。
 
 ---
