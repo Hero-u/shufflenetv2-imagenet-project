@@ -36,10 +36,12 @@
 | **E1a** | + SE (Stages 2–4, `r=8`) | 2.619 (+0.341) | L4 / 6.88h (+1.7%) | 69.952 | **1.9965** | **55.482** | **+1.012** | **78.684** | `ff2ea4da2a` |
 | **E1b** | + ECA (Stages 2–4, 消融) | 2.279 (+72 params) | L4 / 6.95h (+2.6%) | 68.729 | 2.0987 | **53.732** | **-0.738** | **77.388** | `ff2ea4da2a` |
 
-- 已由 `scripts/plot_results.py` 自动生成实测图表（位于 `figures/`）：
-  - 图 1：`figures/fig1_top1_top5_comparison.png`（各实验 Top-1 / Top-5 相对 E0 增益柱状图）；
-  - 图 2：`figures/fig2_training_curves.png`（各组 60 epoch Train Loss & Val Top-1 收敛曲线）；
-  - 图 3：`figures/fig3_params_vs_top1.png`（Params (M) vs Top-1 权衡散点图）。
+- 已由 `scripts/plot_results.py` 自动生成实测图表（均使用可读模型名称标签，可按需单图或双联复用，位于 `figures/`）：
+  - 精度对比柱状图：`figures/shufflenetv2_accuracy_comparison.png`（Top-1 / Top-5 相对 Baseline 增益标注）；
+  - 训练损失单图：`figures/shufflenetv2_train_loss_curve.png`（60 epoch Train Loss 收敛曲线）；
+  - 验证集精度单图：`figures/shufflenetv2_val_top1_curve.png`（完整 50k Val Top-1 收敛曲线）；
+  - 训练+验证双联总图：`figures/shufflenetv2_train_val_curves_combined.png`；
+  - 参数-精度权衡图：`figures/shufflenetv2_params_vs_top1_tradeoff.png`（Params vs Val Top-1 散点图）。
 
 ### 5. 消融分析
 - **方向 D（结构消融，已完成实测）**：

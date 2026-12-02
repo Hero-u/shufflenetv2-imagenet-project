@@ -41,11 +41,13 @@
 ### 3. `build_subset_and_tar.py`（清单生成源/本地备份工具）
 - **作用**：用于从完整 ImageNet-1K 原始目录（`--kaggle-root` 或 `--imagenet-root`）按固定 `seed=42` 生成 `dataset/splits/*.txt` 清单或离线打包 `.tar`。本组 `dataset/splits/*.txt` 已锁死在仓库中，日常无需再次运行；仅作清单复现留档与本地已有完整 ImageNet-1K 目录时的备用工具。
 
-### 4. `plot_results.py` — 自动生成报告与 PPT 图表
-- **作用**：读取 `records/experiment_log.csv` 与 `outputs/*/history.csv`，一键输出三张高分辨率 PNG 图表（全英文坐标标签，避免云端 Linux 缺少中文字体乱码）：
-  1. `fig1_top1_top5_comparison.png`：各实验 Top-1 / Top-5 柱状图与相对 E0 增益标注；
-  2. `fig2_training_curves.png`：各实验 60 epoch Train Loss 与 Val Top-1 收敛曲线（自动兼容分段验证稀疏点）；
-  3. `fig3_params_vs_top1.png`：推理参数量 (M) vs Top-1 (%) 权衡散点图。
+### 4. `plot_results.py` — 自动生成报告与 PPT 图表（可读标签 + 独立复用命名）
+- **作用**：读取 `records/experiment_log.csv` 与 `outputs/*/history.csv`，自动使用直观的模型名称作为图例与坐标标签（如 `ShuffleNetV2 x1.0 Baseline`、`+ SE (Stages 2–4, r=8)`、`+ ECA (Stages 2–4, 消融)`，不再使用难以理解的裸编号），一键输出 5 张按用途独立命名的高分辨率 PNG 图表：
+  1. `shufflenetv2_accuracy_comparison.png`：各实验 Top-1 / Top-5 柱状图与相对 Baseline 增益标注；
+  2. `shufflenetv2_train_loss_curve.png`：独立 60 epoch Train Loss 收敛曲线（方便单图插进报告/PPT）；
+  3. `shufflenetv2_val_top1_curve.png`：独立 60 epoch 完整 50k Val Top-1 收敛曲线；
+  4. `shufflenetv2_train_val_curves_combined.png`：Train Loss 与 Val Top-1 双联对比总图；
+  5. `shufflenetv2_params_vs_top1_tradeoff.png`：推理参数量 (M) vs Val Top-1 (%) 权衡散点图。
 - **常用命令**：
   ```bash
   python scripts/plot_results.py \
