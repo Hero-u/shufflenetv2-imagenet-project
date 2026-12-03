@@ -7,6 +7,7 @@
 - Git：`git version 2.55.0.windows.3`
 - 凭证助手：`credential.helper = manager`（Git Credential Manager 2.9.0）
   - 首次 push/pull 会弹出 GitHub 登录窗口，登录一次后自动记住
+  - **当前状态：GitHub 尚未登录**，push 会卡在认证窗口。需本人完成一次 GitHub 登录（浏览器或设备码方式）后才能上传；无界面环境需改用 Personal Access Token（见下方说明）
 - 仓库位置：`C:\Users\DELL\WorkBuddy\2026-12-03-10-55-21\shufflenetv2-imagenet-project`
 - 当前分支：`feat/member-d-reg-report`（已追踪 `origin/feat/member-d-reg-report`）
 
