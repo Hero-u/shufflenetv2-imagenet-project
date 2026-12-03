@@ -7,7 +7,8 @@
 - Git：`git version 2.55.0.windows.3`
 - 凭证助手：`credential.helper = manager`（Git Credential Manager 2.9.0）
   - 首次 push/pull 会弹出 GitHub 登录窗口，登录一次后自动记住
-  - **当前状态：GitHub 尚未登录**，push 会卡在认证窗口。需本人完成一次 GitHub 登录（浏览器或设备码方式）后才能上传；无界面环境需改用 Personal Access Token（见下方说明）
+  - **当前状态：GitHub 尚未登录**（无已存凭据）。clone/fetch 走匿名 HTTPS 可用，但 push 必须认证。
+  - push 必须在一个**有图形界面、可以弹窗**的终端里做——AI 助手所跑的终端是隐藏进程，弹窗不会出现在屏幕上，会一直卡住。**一键脚本见第 7 节**
 - 仓库位置：`C:\Users\DELL\WorkBuddy\2026-12-03-10-55-21\shufflenetv2-imagenet-project`
 - 当前分支：`feat/member-d-reg-report`（已追踪 `origin/feat/member-d-reg-report`）
 
@@ -89,3 +90,30 @@ mkdir -p .git/refs/heads/feat
 git checkout -b feat/你的分支名
 python scripts/fix_git_refs.py
 ```
+
+## 7. 推送（一键脚本）
+
+push 必须在**你自己的桌面终端**里跑，AI 助手跑会卡在认证（无界面）。已准备好脚本：
+
+- 双击 `C:\Users\DELL\WorkBuddy\2026-12-03-10-55-21\push_member_d.cmd`
+- 或手动在 Git Bash 里：
+  ```bash
+  bash "C:/Users/DELL/WorkBuddy/2026-12-03-10-55-21/push_member_d.sh"
+  ```
+
+脚本会依次：修复斜杠引用 → 列出待推送提交 → `git push -u origin feat/member-d-reg-report`。
+首次运行会弹出 Git Credential Manager 窗口，选 **Sign in with your browser** → 浏览器里点 Authorize → 回到窗口即完成，凭据会被记住，之后 push 不再需要登录。
+
+> 如果弹窗没出现或被关掉：重跑脚本即可。若公司/校园网拦截了弹窗回环，改用 Personal Access Token：
+> 在 GitHub → Settings → Developer settings → Personal access tokens → Tokens (classic) 生成一个带 `repo` 权限的 token，
+> 然后在弹出的窗口里用户名填 GitHub 用户名、密码填这个 token。
+
+## 8. 提 PR 前的自查
+
+```bash
+git log --oneline origin/feat/member-d-reg-report..feat/member-d-reg-report  # 确认要推的提交
+git diff --stat origin/feat/member-d-reg-report..feat/member-d-reg-report    # 确认改动文件
+```
+
+确认无误后再 push，避免把临时文件/大数据误推上去（`.gitignore` 已排除 `dataset/`、`outputs/*.pth` 等）。
+
