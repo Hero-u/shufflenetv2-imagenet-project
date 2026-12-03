@@ -21,6 +21,9 @@
 数据量：6 个 `.tar` 压缩包约 **33.8 GB**；解压后约 **40 GB**（256,000 张训练图 + 50,000 张验证图）。
 所以：**压缩包 + 解压目录合计约 75 GB**，请统一放 E 盘。
 
+> 本机已装好训练环境在 `E:\venvs\shufflenet`，下文命令里的 `python` 可理解为
+> `E:\venvs\shufflenet\Scripts\python.exe`（先激活环境则直接用 `python`）。
+
 ---
 
 ## 1. 克隆代码仓库（已完成则跳过）
@@ -179,15 +182,20 @@ dataset/unpacked/
 
 ## 6. 安装 Python 依赖 + 校验评估管线
 
-### 6.1 安装依赖
+### 6.1 安装依赖（已完成 ✅）
 
-本机是 RTX 5070 Ti（Blackwell sm_120），需要 PyTorch >= 2.7 + CUDA 12.8+：
+> **重要更正**：本机实际是 **RTX 3060 Laptop GPU**（Ampere，算力 8.6），不是 5070 Ti。
+> 因此**不需要** `requirements-rtx5070ti.txt`。环境已装好，详见 `docs/LOCAL_ENV_SETUP.md`。
+>
+> - 虚拟环境：`E:\venvs\shufflenet`（Python 3.13.6）
+> - torch 2.13.0+cu126 / torchvision 0.28.0+cu126
+> - GPU 实测可用，项目模型前向通过
+
+如果需要在其他机器重装，参考 `docs/LOCAL_ENV_SETUP.md` 里的 curl 下载法（避免 C 盘爆盘）。
+激活环境：
 
 ```powershell
-# 建议建独立虚拟环境
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements-rtx5070ti.txt
+E:\venvs\shufflenet\Scripts\Activate.ps1
 ```
 
 ### 6.2 官方预训练权重校验（必做，约 1-2 分钟）
