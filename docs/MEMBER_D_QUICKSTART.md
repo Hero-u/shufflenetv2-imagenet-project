@@ -67,16 +67,25 @@ python train.py --config configs/e4a_label_smoothing.yaml \
 
 实验完成后在 GitHub 上提 Pull Request：`feat/member-d-reg-report` → `main`，由另一位成员交叉复现 `eval.py` 后再 Merge。
 
-## 6. 注意事项（本机 Git 特殊情况）
+## 6. 重要：本机 Git 带斜杠引用的 bug（每次提交后必做）
 
-本机的便携版 Git 在写**带斜杠的分支引用**（如 `feat/xxx`）时存在 bug：`git checkout -b` / `git branch` 不会自动创建 `refs/heads/feat/` 目录，导致引用无法落盘。
+本机的便携版 Git 在写**带斜杠的分支引用**（如 `feat/member-d-reg-report`）时有 bug：每次 `git commit` 会删除 loose ref 但不重建，导致 HEAD 停在旧 commit、新 commit 变成 dangling、`git rev-parse HEAD` 报错。
 
-当前分支引用已手动修复并正常工作。若以后新建 `feat/xxx` 类分支遇到 "孤儿分支"（`git status` 显示所有文件为 A、`git rev-parse HEAD` 报错），按以下方式处理：
+**解决方案：每次 `git commit` 之后，立刻执行一次修复脚本**（已提交在仓库里）：
+
+```bash
+git commit -m "..."
+python scripts/fix_git_refs.py     # ← 每次提交后必做
+git push
+```
+
+脚本会从 reflog 读取分支最新 commit，写回 `packed-refs`（按 refname 排序），验证 HEAD 正常。
+
+若遇到"孤儿分支"（`git status` 显示所有文件为 A、`git rev-parse HEAD` 报错），同样先跑一次脚本即可恢复。若脚本无法恢复，再手动处理：
 
 ```bash
 git checkout -f main
 mkdir -p .git/refs/heads/feat
 git checkout -b feat/你的分支名
-# 若 HEAD 仍报错，手动写引用文件：
-# echo <main的commit-hash> > .git/refs/heads/feat/你的分支名
+python scripts/fix_git_refs.py
 ```
