@@ -53,10 +53,23 @@ start_training_e4a.cmd
 
 **这个窗口不能关。** 关掉 = 训练中断。
 
-> **注意：.cmd 脚本必须是纯 ASCII + CRLF 换行。**
+> **注意 1：.cmd 脚本必须是纯 ASCII + CRLF 换行。**
 > 早期版本因为写入了中文（UTF-8）且用 LF 换行，cmd.exe 按 GBK 逐字节解析时字节错位，
 > 会报出一堆 `'xxx' 不是内部或外部命令` 的乱码错误。现已全部重写为纯 ASCII + CRLF。
 > 如需自己改脚本，**不要在 .cmd 里写中文**，也不要用编辑器把它存成 LF。
+
+> **注意 2：必须把便携版 Git 加进 PATH。**
+> 本机没有系统级 Git，只有 `C:\Users\DELL\.workbuddy\binaries\PortableGit\versions\1.2.0\mingw64\bin\git.exe`。
+> 从资源管理器双击 .cmd 时，这个目录**不在 PATH 里**，`train.py` 里的 `get_git_commit()` 会失败，
+> 最终 `summary.json` 和 `experiment_log.csv` 记录的 commit 会变成 **`NO_GIT_REPO`**，丢失可追溯性。
+> 脚本已在开头加了这一行修复：
+> ```bat
+> set "PATH=C:\Users\DELL\.workbuddy\binaries\PortableGit\versions\1.2.0\mingw64\bin;%PATH%"
+> ```
+
+> **注意 3：启动前确认 commit 已被识别。**
+> `scripts/check_env.py` 会打印 `commit : xxxxxxxx`。如果显示 `NO_GIT_REPO` 或直接报 FAIL，
+> 说明 PATH 没配好，**不要继续训练**——先修好再跑，否则 24 小时的结果没有可追溯的 commit。
 
 ### 方式二：手动敲命令（最稳妥，出问题就用这个）
 
