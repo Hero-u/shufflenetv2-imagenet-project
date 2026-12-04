@@ -95,7 +95,67 @@ E:/venvs/shufflenet/Scripts/python.exe train.py ^
 [WARNING] Uncommitted git changes detected! Commit before formal runs for clean traceability.
 ```
 
-`summary.json` 和 `experiment_log.csv` 里记录的 commit 会带 `-dirty` 后缀，交叉复现时别人对不上代码。**正式跑之前先 `git commit`，跑完再记录结果。**
+**为什么必须做**：`train.py` 会把当前 git commit 写进 `summary.json` 和 `records/experiment_log.csv`。
+如果工作区有未提交的改动，记录的 commit 会变成 `f04d2cd-dirty` 这种带后缀的形式——
+别人按这个 commit 拉代码，复现不出你的结果，因为你的改动根本没在 commit 里。
+
+#### 操作步骤
+
+**方式一：一键脚本（推荐，已封装好便携版 Git 的引用修复）**
+
+双击：
+
+```
+C:\Users\DELL\WorkBuddy\2026-12-03-10-55-21\commit_before_train.cmd
+```
+
+脚本会依次做四件事：列出改动 → `git add -A` → `git commit` → 修斜杠引用 → 打印验证结果。
+
+**方式二：手动四条命令**
+
+```bash
+cd C:\Users\DELL\WorkBuddy\2026-12-03-10-55-21\shufflenetv2-imagenet-project
+
+# 1. 看有什么改动（确认没有误加的大文件）
+git status --short
+
+# 2. 暂存全部改动
+git add -A
+
+# 3. 提交
+git commit -m "chore: freeze code before E4a 60ep run"
+
+# 4. 修复斜杠分支引用（本机便携版 Git 的 bug，每次 commit 后必跑）
+python scripts/fix_git_refs.py
+```
+
+#### 怎么确认已经干净了
+
+```bash
+git describe --always --dirty
+```
+
+- 输出 `f04d2cd` → ✅ **干净，可以开跑**
+- 输出 `f04d2cd-dirty` → ❌ 还有未提交改动，回到第 1 步
+
+也可以看：
+
+```bash
+git status --porcelain
+```
+
+输出为空就说明彻底干净（包括未跟踪文件）。
+
+#### 关于 `.gitignore`
+
+仓库已配置好，以下内容**不会**被提交，不用担心误传：
+
+- `*.tar` / `*.zip` / `*.parquet` —— 数据集压缩包
+- `dataset/unpacked/*` —— 解压后的图片
+- `outputs/*/last.pth` —— 中间 checkpoint
+- `__pycache__/`、`venv/`
+
+但 `outputs/*/best.pth`（约 18-21 MB）、`history.csv`、`summary.json`、`config_used.yaml` 是**会**被跟踪的——这是团队约定，方便交叉复评。
 
 ### 2. 确认 `experiment_log.csv` 是干净的
 
