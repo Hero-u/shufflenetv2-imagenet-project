@@ -1,0 +1,18 @@
+{
+  "experiment_id": "E3a",
+  "member": "成员 C",
+  "name": "ShuffleNetV2 x1.0 + ResNet-50 Logits KD (T=4, a=0.5)",
+  "change_description": "仅引入冻结预训练 ResNet-50 教师做 Logits KL 知识蒸馏 (T=4.0, alpha=0.5)，推理阶段 0 额外开销",
+  "seed": 42,
+  "gpu": "NVIDIA GeForce RTX 5070 Ti",
+  "elapsed_seconds": 25148.7,
+  "train_samples": 256000,
+  "val_samples": 50000,
+  "epochs": 60,
+  "img_size": 224,
+  "params_m": 2.2786,
+  "best_epoch": 59,
+  "best_top1": 54.532,
+  "best_top5": 79.01,
+  "commit": "841a6787d7"
+}

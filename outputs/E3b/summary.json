@@ -1,0 +1,18 @@
+{
+  "experiment_id": "E3b",
+  "member": "成员 C",
+  "name": "ShuffleNetV2 x1.0 + KD 温度消融 (T=1.0, a=0.5)",
+  "change_description": "成员 C 消融：去除温度平滑 (T=1.0)，验证高温软标签携带的类间暗知识对轻量学生的作用",
+  "seed": 42,
+  "gpu": "NVIDIA GeForce RTX 5070 Ti",
+  "elapsed_seconds": 29717.9,
+  "train_samples": 256000,
+  "val_samples": 50000,
+  "epochs": 60,
+  "img_size": 224,
+  "params_m": 2.2786,
+  "best_epoch": 59,
+  "best_top1": 56.598,
+  "best_top5": 80.084,
+  "commit": "841a6787d7"
+}

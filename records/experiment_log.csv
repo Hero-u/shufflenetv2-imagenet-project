@@ -2,3 +2,5 @@
 E0,全组共享基线,ShuffleNetV2 x1.0 Baseline,标准 torchvision ShuffleNetV2 x1.0 从头训练（无额外注意力、无平滑、无蒸馏）,42,NVIDIA L4,24368.2,256000,60,224,2.279,54.470,77.990,50000,ff2ea4da2a,best@epoch60
 E1a,成员 A,ShuffleNetV2 x1.0 + SE (Stages 2-4),仅在 Stages 2-4 每个 InvertedResidual 后加入 SE 通道注意力 (reduction=8)，其余与 E0 完全一致,42,NVIDIA L4,24784.5,256000,60,224,2.619,55.482,78.684,50000,ff2ea4da2a,best@epoch60
 E1b,成员 A,"ShuffleNetV2 x1.0 + ECA (Stages 2-4, 消融)",成员 A 消融：将 SE 替换为无降维 1D 卷积 ECA 注意力（全网仅增 72 个参数），对比参数开销与精度,42,NVIDIA L4,25011.5,256000,60,224,2.279,53.732,77.388,50000,ff2ea4da2a,best@epoch60
+E3a,成员 C,"ShuffleNetV2 x1.0 + ResNet-50 Logits KD (T=4, a=0.5)","仅引入冻结预训练 ResNet-50 教师做 Logits KL 知识蒸馏 (T=4.0, alpha=0.5)，推理阶段 0 额外开销",42,NVIDIA GeForce RTX 5070 Ti,25148.7,256000,60,224,2.279,54.532,79.010,50000,841a6787d7,best@epoch59
+E3b,成员 C,"ShuffleNetV2 x1.0 + KD 温度消融 (T=1.0, a=0.5)",成员 C 消融：去除温度平滑 (T=1.0)，验证高温软标签携带的类间暗知识对轻量学生的作用,42,NVIDIA GeForce RTX 5070 Ti,29717.9,256000,60,224,2.279,56.598,80.084,50000,841a6787d7,best@epoch59
