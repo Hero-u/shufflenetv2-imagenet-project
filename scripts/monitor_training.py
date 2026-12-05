@@ -1,13 +1,14 @@
-"""E4a 训练实时监控面板。
+"""训练实时监控面板（默认 E4a，可用 --run-dir 指定其它实验）。
 
 用法:
     python scripts/monitor_training.py
+    python scripts/monitor_training.py --run-dir E:/outputs/E4b
     python scripts/monitor_training.py --interval 1
     python scripts/monitor_training.py --once        # 只打印一次，不刷新
 
 数据来源:
-    E:/outputs/E4a/history.csv   —— 已完成的 epoch 指标
-    E:/outputs/E4a/console.log   —— 当前 epoch 的 tqdm 进度
+    <run-dir>/history.csv   —— 已完成的 epoch 指标
+    <run-dir>/console.log   —— 当前 epoch 的 tqdm 进度
 
 按 Ctrl+C 退出。
 """
@@ -43,27 +44,29 @@ def enable_ansi() -> bool:
         return False
 
 
-def read_history() -> list:
-    if not HISTORY.exists():
+def read_history(run_dir: Path = RUN_DIR) -> list:
+    history = run_dir / "history.csv"
+    if not history.exists():
         return []
     try:
-        with HISTORY.open("r", encoding="utf-8", newline="") as f:
+        with history.open("r", encoding="utf-8", newline="") as f:
             return list(csv.DictReader(f))
     except Exception:
         return []
 
 
-def read_live() -> dict:
+def read_live(run_dir: Path = RUN_DIR) -> dict:
     """从 console.log 末尾解析当前 epoch 的进度。"""
+    console = run_dir / "console.log"
     info = {"epoch": None, "total": None, "phase": None, "pct": None,
             "done": None, "all": None, "elapsed": None, "eta": None,
             "rate": None, "loss": None, "top1": None, "mtime": None,
             "resumed": None}
-    if not CONSOLE.exists():
+    if not console.exists():
         return info
     try:
-        info["mtime"] = CONSOLE.stat().st_mtime
-        with CONSOLE.open("rb") as f:
+        info["mtime"] = console.stat().st_mtime
+        with console.open("rb") as f:
             f.seek(0, 2)
             size = f.tell()
             f.seek(max(0, size - 20000))
@@ -128,15 +131,15 @@ def fmt_ago(s: float) -> str:
     return f"{int(s/3600)} 小时前"
 
 
-def build_report() -> str:
-    rows = read_history()
-    live = read_live()
+def build_report(run_dir: Path = RUN_DIR, title: str | None = None) -> str:
+    rows = read_history(run_dir)
+    live = read_live(run_dir)
     now = time.time()
 
     lines = []
     W = 66
     lines.append("=" * W)
-    lines.append("  E4a  ShuffleNetV2 x1.0 + Label Smoothing (0.1)   训练监控")
+    lines.append(f"  {title or run_dir.name}   训练监控")
     lines.append("=" * W)
 
     # 状态判定
@@ -209,16 +212,18 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--interval", type=float, default=2.0)
     ap.add_argument("--once", action="store_true")
+    ap.add_argument("--run-dir", type=Path, default=RUN_DIR)
+    ap.add_argument("--title", type=str, default=None)
     args = ap.parse_args()
 
     if args.once:
-        print(build_report())
+        print(build_report(args.run_dir, args.title))
         return 0
 
     use_ansi = enable_ansi()
     try:
         while True:
-            text = build_report()
+            text = build_report(args.run_dir, args.title)
             if use_ansi:
                 sys.stdout.write("\033[H\033[J" + text + "\n")
             else:
