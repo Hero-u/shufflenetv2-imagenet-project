@@ -2,3 +2,5 @@
 E0,全组共享基线,ShuffleNetV2 x1.0 Baseline,标准 torchvision ShuffleNetV2 x1.0 从头训练（无额外注意力、无平滑、无蒸馏）,42,NVIDIA L4,24368.2,256000,60,224,2.279,54.470,77.990,50000,ff2ea4da2a,best@epoch60
 E1a,成员 A,ShuffleNetV2 x1.0 + SE (Stages 2-4),仅在 Stages 2-4 每个 InvertedResidual 后加入 SE 通道注意力 (reduction=8)，其余与 E0 完全一致,42,NVIDIA L4,24784.5,256000,60,224,2.619,55.482,78.684,50000,ff2ea4da2a,best@epoch60
 E1b,成员 A,"ShuffleNetV2 x1.0 + ECA (Stages 2-4, 消融)",成员 A 消融：将 SE 替换为无降维 1D 卷积 ECA 注意力（全网仅增 72 个参数），对比参数开销与精度,42,NVIDIA L4,25011.5,256000,60,224,2.279,53.732,77.388,50000,ff2ea4da2a,best@epoch60
+E2a,成员 B,ShuffleNetV2 x1.0 + ColorJitter(0.2) + RandomErasing(0.25),成员 B（方向 A 数据增强）：在 E0 基础上仅加入温和颜色扰动 ColorJitter(0.2) 与随机擦除 RandomErasing(0.25)，缓解 20% 子集过拟合,42,2x Tesla T4,74551.4,256000,60,224,2.279,55.844,78.850,50000,c80007bbad,best@epoch60
+E2b,成员 B,"ShuffleNetV2 x1.0 + Mixup (alpha=0.4, 消融)",成员 B（方向 A 消融）：仅引入强 Mixup (alpha=0.4) 对比温和空间/颜色增强，检验 2.28M 轻量模型在 60 epoch 下的欠拟合边界,42,2x Tesla T4,65980.5,256000,60,224,2.279,54.578,78.146,50000,841a6787d7,best@epoch58

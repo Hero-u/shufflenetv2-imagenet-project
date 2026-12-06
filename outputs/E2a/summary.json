@@ -1,0 +1,18 @@
+{
+  "experiment_id": "E2a",
+  "member": "成员 B",
+  "name": "ShuffleNetV2 x1.0 + ColorJitter(0.2) + RandomErasing(0.25)",
+  "change_description": "成员 B（方向 A 数据增强）：在 E0 基础上仅加入温和颜色扰动 ColorJitter(0.2) 与随机擦除 RandomErasing(0.25)，缓解 20% 子集过拟合",
+  "seed": 42,
+  "gpu": "2x Tesla T4",
+  "elapsed_seconds": 74551.4,
+  "train_samples": 256000,
+  "val_samples": 50000,
+  "epochs": 60,
+  "img_size": 224,
+  "params_m": 2.2786,
+  "best_epoch": 60,
+  "best_top1": 55.844,
+  "best_top5": 78.85,
+  "commit": "c80007bbad"
+}
