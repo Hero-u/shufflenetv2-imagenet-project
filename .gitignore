@@ -26,6 +26,7 @@ outputs/*/*
 !outputs/*/history.csv
 !outputs/*/summary.json
 !outputs/*/config_used.yaml
+!outputs/*/eval_best.json
 outputs/*/last.pth
 checkpoints/
 runs/

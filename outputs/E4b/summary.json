@@ -1,0 +1,18 @@
+{
+  "experiment_id": "E4b",
+  "member": "成员 D",
+  "name": "ShuffleNetV2 x1.0 + Classifier Dropout (0.2, 可选消融)",
+  "change_description": "成员 D（方向 B 可选消融）：仅在分类头前引入 Dropout(p=0.2) 对比 Label Smoothing 正则效果，其余与 E0 完全一致",
+  "seed": 42,
+  "gpu": "NVIDIA GeForce RTX 3060 Laptop GPU",
+  "elapsed_seconds": 74029.6,
+  "train_samples": 256000,
+  "val_samples": 50000,
+  "epochs": 60,
+  "img_size": 224,
+  "params_m": 2.2786,
+  "best_epoch": 59,
+  "best_top1": 55.748,
+  "best_top5": 79.172,
+  "commit": "9fc8b4e69c"
+}

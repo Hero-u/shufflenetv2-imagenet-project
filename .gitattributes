@@ -1,0 +1,4 @@
+# 数据清单文件必须保持 LF 行尾（SHA256 校验依赖字节级一致）
+# Windows 下若不强制，检出时会被转成 CRLF 导致 dataset_sha256.json 校验失败
+dataset/splits/*.txt text eol=lf
+dataset/splits/*.json text eol=lf

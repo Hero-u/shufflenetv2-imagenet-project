@@ -23,6 +23,7 @@ import pandas as pd
 # Human-readable labels for charts & legends (never use bare E0/E1a/E1b codes!)
 DISPLAY_LABELS: Dict[str, str] = {
     "E0": "ShuffleNetV2 x1.0 Baseline",
+    "E0b": "Baseline (batch=128 对照)",
     "E1a": "+ SE (Stages 2–4, r=8)",
     "E1b": "+ ECA (Stages 2–4, 消融)",
     "E1c": "+ SE (Stage 4, 位置消融)",
@@ -38,6 +39,7 @@ DISPLAY_LABELS: Dict[str, str] = {
 # Consistent color palette across all charts
 EXP_COLORS: Dict[str, str] = {
     "E0": "#334155",
+    "E0b": "#94A3B8",
     "E1a": "#2563EB",
     "E1b": "#DC2626",
     "E1c": "#0EA5E9",

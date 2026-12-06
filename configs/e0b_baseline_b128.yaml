@@ -1,0 +1,40 @@
+experiment:
+  id: E0b
+  member: "成员 D"
+  name: "ShuffleNetV2 x1.0 Baseline (batch=128 对照)"
+  change_description: "成员 D 补跑的受控基线：与 E0 完全相同（无注意力、无平滑、无 Dropout、无蒸馏），仅把 batch_size 从 256 改为 128，用于消除 E4a/E4b 与 E0 对比时的 batch size 混淆变量"
+
+model:
+  arch: shufflenet_v2_x1_0
+  num_classes: 1000
+  attention_type: none
+  attention_stages: []
+  se_reduction: 8
+  dropout: 0.0
+
+train:
+  epochs: 60
+  batch_size: 128
+  img_size: 224
+  seed: 42
+  lr: 0.2
+  momentum: 0.9
+  weight_decay: 4.0e-5
+  warmup_epochs: 3
+  val_freq: 5
+  val_last_n: 10
+  nesterov: false
+
+augmentation:
+  color_jitter: 0.0
+  random_erasing: 0.0
+  mixup_alpha: 0.0
+
+loss:
+  label_smoothing: 0.0
+
+kd:
+  enabled: false
+  teacher: resnet50
+  temperature: 4.0
+  alpha: 0.5

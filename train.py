@@ -13,6 +13,7 @@ Features:
 from __future__ import annotations
 
 import argparse
+import copy
 import csv
 import json
 import time
@@ -220,8 +221,27 @@ def main() -> None:
 
     run_dir = args.output_dir / exp_id
     run_dir.mkdir(parents=True, exist_ok=True)
+    # 记录「实际生效」的超参，而不是 YAML 里的原始值：
+    # 命令行 --epochs/--batch-size/--seed/--val-freq/--val-last-n 会覆盖 YAML，
+    # 若原样 dump cfg，config_used.yaml 就会与实际运行不符（E4a 曾因此误记 batch=256）。
+    effective_cfg = copy.deepcopy(cfg)
+    effective_cfg.setdefault("train", {})
+    effective_cfg["train"].update({
+        "epochs": epochs,
+        "batch_size": batch_size,
+        "seed": seed,
+        "img_size": img_size,
+        "val_freq": val_freq,
+        "val_last_n": val_last_n,
+    })
+    effective_cfg["runtime"] = {
+        "amp": use_amp,
+        "channels_last": use_channels_last,
+        "num_workers": args.num_workers,
+        "git_commit": git_commit,
+    }
     (run_dir / "config_used.yaml").write_text(
-        yaml.safe_dump(cfg, sort_keys=False, allow_unicode=True), encoding="utf-8"
+        yaml.safe_dump(effective_cfg, sort_keys=False, allow_unicode=True), encoding="utf-8"
     )
 
     print(f"=== Experiment {exp_id}: {display_name} ===")
