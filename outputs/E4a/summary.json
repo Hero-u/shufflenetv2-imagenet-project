@@ -1,0 +1,18 @@
+{
+  "experiment_id": "E4a",
+  "member": "成员 D",
+  "name": "ShuffleNetV2 x1.0 + Label Smoothing (0.1)",
+  "change_description": "成员 D（方向 B 损失与正则化）：仅在交叉熵中引入 Label Smoothing (epsilon=0.1) 缓解 20% 子集过拟合，其余与 E0 完全一致",
+  "seed": 42,
+  "gpu": "NVIDIA GeForce RTX 3060 Laptop GPU",
+  "elapsed_seconds": 68076.5,
+  "train_samples": 256000,
+  "val_samples": 50000,
+  "epochs": 60,
+  "img_size": 224,
+  "params_m": 2.2786,
+  "best_epoch": 60,
+  "best_top1": 56.21,
+  "best_top5": 79.184,
+  "commit": "e73704ce0b"
+}

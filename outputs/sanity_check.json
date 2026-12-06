@@ -1,0 +1,11 @@
+{
+  "gpu": "NVIDIA GeForce RTX 3060 Laptop GPU",
+  "eval_git_commit": "42675c9811",
+  "mode": "official_sanity_check",
+  "params_m": 2.2786,
+  "val_loss": 1.35974,
+  "top1": 69.358,
+  "top5": 88.314,
+  "num_samples": 50000,
+  "eval_seconds": 240.69
+}
