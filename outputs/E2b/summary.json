@@ -1,0 +1,18 @@
+{
+  "experiment_id": "E2b",
+  "member": "成员 B",
+  "name": "ShuffleNetV2 x1.0 + Mixup (alpha=0.4, 消融)",
+  "change_description": "成员 B（方向 A 消融）：仅引入强 Mixup (alpha=0.4) 对比温和空间/颜色增强，检验 2.28M 轻量模型在 60 epoch 下的欠拟合边界",
+  "seed": 42,
+  "gpu": "2x Tesla T4",
+  "elapsed_seconds": 65980.5,
+  "train_samples": 256000,
+  "val_samples": 50000,
+  "epochs": 60,
+  "img_size": 224,
+  "params_m": 2.2786,
+  "best_epoch": 58,
+  "best_top1": 54.578,
+  "best_top5": 78.146,
+  "commit": "841a6787d7"
+}
