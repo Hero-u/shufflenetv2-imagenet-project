@@ -11,7 +11,7 @@
 | 成员 A | Hero-u（待补真实姓名/学号） | Google Colab Pro（NVIDIA L4） | **方向 D（结构注意力）**：SE / ECA 注意力与通道置换机理消融；前期仓库搭建、数据打包存 Drive 与官方校验 | **E0, E1a, E1b（均已完成）** | `main` & `feat/member-a-attention` / `ff2ea4da2a` | `outputs/E0/best.pth`、`outputs/E1a/best.pth`、`outputs/E1b/best.pth` 及对应 `history.csv` / `summary.json` |
 | 成员 B |  | Kaggle 免费 T4×2 | **方向 A（数据增强）**：温和视觉增强 `ColorJitter + RandomErasing` vs 强混合 `Mixup(α=0.4)` 欠拟合边界消融 | E2a, E2b | `feat/member-b-augmentation` / `commit:` | `outputs/E2a/best.pth`、`outputs/E2b/best.pth` |
 | 成员 C |  | 本地 RTX 5070 Ti | **方向 C（知识蒸馏）**：冻结预训练 ResNet-50 Logits 蒸馏（`T=4`）与温度消融（`T=1`），推理 0 额外开销 | E3a, E3b（+ 可选 E5） | `feat/member-c-kd` / `commit:` | `outputs/E3a/best.pth`、`outputs/E3b/best.pth` |
-| 成员 D |  | Kaggle 免费 T4×2（或借用 Colab/5070 Ti） | **方向 B（损失正则）+ 数据核验 + 报告统稿 + PPT 主讲**：独立完成 1 组轻量 `Label Smoothing` 实验；统筹 4 人数据与互验核查、运行 `plot_results.py` 出终图、统稿实验报告并制作主讲 10 分钟 PPT | E4a（必做 1 组，可选 E4b） | `feat/member-d-reg-report` / `commit:` | `outputs/E4a/best.pth` + 终版 `figures/`、分析报告与 10 分钟汇报 PPT |
+| 成员 D |  | Kaggle 免费 T4×2（或借用 Colab/5070 Ti） | **方向 B（损失正则）+ 数据核验 + 报告统稿 + PPT 主讲**：独立完成 1 组轻量 `Label Smoothing` 实验；统筹 4 人数据与互验核查、运行 `plot_results.py` 出终图、统稿实验报告并制作主讲 10 分钟 PPT | E4a（必做 1 组，可选 E4b） | `feat/member-d-reg-report` / `commit:` | `outputs/E4a/best.pth` + 终版 `figures/`、分析报告 |
 
 ---
 
