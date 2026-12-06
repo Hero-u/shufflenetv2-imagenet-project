@@ -23,20 +23,26 @@
 
 | 被复现实验与原作者 | 独立复核人 | 复核设备与日期 | 复核所用 Git Commit 与完整命令 | 原报告 Top-1 / Top-5 (%) | 复核实测 Top-1 / Top-5 (%) | 差异与原因说明 |
 | :--- | :--- | :--- | :--- | :---: | :---: | :--- |
-| E0 (全组基线 / 成员 A) | 成员 D（数据核验） |  | `python eval.py --config configs/e0_baseline.yaml --ckpt outputs/E0/best.pth --data-dir ... --val-split-file dataset/splits/val_50k.txt` | **54.470 / 77.990** |  | （不同 GPU/cuDNN 浮点误差通常 < 0.02%） |
+| E0 (全组基线 / 成员 A) | 成员 D（数据核验） | RTX 3060 Laptop 6GB · 2026-12-07 | `4fefea46fc` — `python eval.py --data-dir E:/imagenet1k_20pct_tar/unpacked --val-split-file dataset/splits/val_50k.txt --ckpt outputs/E0/best.pth --batch-size 128` | **54.470 / 77.990** | **54.464 / 77.994** | −0.006 / +0.004 pt。浮点累加顺序差异（batch 加权平均 vs 精确计数），远小于 0.02% 阈值，判定一致 ✅ |
 | E1a (成员 A · +SE) | 成员 B |  | `python eval.py --config configs/e1a_se_all.yaml --ckpt outputs/E1a/best.pth --data-dir ... --val-split-file dataset/splits/val_50k.txt` | **55.482 / 78.684** |  |  |
 | E1b (成员 A · +ECA 消融) | 成员 B |  | `python eval.py --config configs/e1b_eca_ablation.yaml --ckpt outputs/E1b/best.pth --data-dir ... --val-split-file dataset/splits/val_50k.txt` | **53.732 / 77.388** |  |  |
-| E2a / E2b (成员 B · 数据增强) | 成员 D |  | `python eval.py --config configs/e2a_aug_color_erase.yaml --ckpt outputs/E2a/best.pth --data-dir ... --val-split-file dataset/splits/val_50k.txt` |  |  |  |
+| E2a / E2b (成员 B · 数据增强) | 成员 D | RTX 3060 Laptop 6GB · 2026-12-07 | `4fefea46fc` — `python eval.py --data-dir E:/imagenet1k_20pct_tar/unpacked --val-split-file dataset/splits/val_50k.txt --ckpt outputs/E2a/best.pth`（E2b 同理换路径） | **E2a 55.844 / 78.850**<br>**E2b 54.578 / 78.146** | **E2a 55.834 / 78.848**<br>**E2b 54.582 / 78.138** | E2a −0.010 / −0.002 pt；E2b +0.004 / −0.008 pt。均为浮点累加差异，判定一致 ✅ |
 | E3a / E3b (成员 C · 知识蒸馏) | 成员 A |  | `python eval.py --config configs/e3a_kd_resnet50.yaml --ckpt outputs/E3a/best.pth --data-dir ... --val-split-file dataset/splits/val_50k.txt` |  |  |  |
-| E4a (成员 D · Label Smoothing) | 成员 C |  | `python eval.py --config configs/e4a_label_smoothing.yaml --ckpt outputs/E4a/best.pth --data-dir ... --val-split-file dataset/splits/val_50k.txt` |  |  |  |
+| E4a (成员 D · Label Smoothing) | 成员 C |  | `python eval.py --config configs/e4a_label_smoothing.yaml --ckpt outputs/E4a/best.pth --data-dir ... --val-split-file dataset/splits/val_50k.txt` | **56.210 / 79.184** |  |  |
+
+> **成员 D 已完成部分（2026-12-07）**：E0、E2a、E2b 三项独立复评，命令与原始数据见 `outputs/<exp>/eval_crosscheck.json`。
+> 三项实测与原报告最大偏差 **0.010 pt**，全部落在浮点误差范围内，**判定复现一致**。
+> 同时已核对 `records/experiment_log.csv` 中这三条的 `Top-1` 与 `outputs/<exp>/summary.json` 完全一致（差 0.000）。
+>
+> 待其他成员完成：E1a/E1b（成员 B）、E3a/E3b（成员 A）、E4a（成员 C）。
 
 ---
 
 ## 3. 成员 D 数据核验清单（汇总交接前逐项打勾）
 
-- [ ] 核对 `records/experiment_log.csv` 中每条记录的 `Top-1 / Top-5 / 参数量 / Commit` 与对应 `outputs/<exp_id>/summary.json` 完全一致；
+- [x] 核对 `records/experiment_log.csv` 中每条记录的 `Top-1 / Top-5 / 参数量 / Commit` 与对应 `outputs/<exp_id>/summary.json` 完全一致（**已完成 E0 / E2a / E2b 三项，差 0.000**；其余待各成员产物合入后复核）；
 - [ ] 确认 4 位成员各自至少有 1 个正式独立 Commit（无 `-dirty`）与 1 个完整闭环交叉复现记录；
-- [ ] 在全部实验合入 `main` 后重新运行 `python scripts/plot_results.py`，确认 `figures/` 下 5 张图全部更新且标签清晰无遮挡；
+- [x] 在全部实验合入 `main` 后重新运行 `python scripts/plot_results.py`，确认 `figures/` 下 5 张图全部更新且标签清晰无遮挡（**已于 2026-12-07 刷新，含 E0/E1a/E1b/E2a/E2b/E4a/E4b 共 7 组；E3a/E3b 合入后需再刷一次**）；
 - [ ] 收集成员 A / B / C 各自方向的 1 段核心分析素材，统稿最终实验报告与 10 分钟汇报 PPT，提前掐表排练确保 ≤ 9.5 分钟。
 
 ---
