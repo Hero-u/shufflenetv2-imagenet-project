@@ -182,8 +182,8 @@ python scripts/plot_results.py \
 | **E0** | 全组共享基线 | ShuffleNetV2 x1.0 Baseline | 2.279 | `ff2ea4da2a` | **54.470** | **77.990** | 基准 | `outputs/E0/best.pth` |
 | **E1a** | 成员 A | + SE (Stages 2–4) | 2.619 | `ff2ea4da2a` | **55.482** | **78.684** | **+1.012** | `outputs/E1a/best.pth` |
 | **E1b** | 成员 A | + ECA (Stages 2–4, 消融) | 2.279 | `ff2ea4da2a` | **53.732** | **77.388** | **-0.738** | `outputs/E1b/best.pth` |
-| E2a | 成员 B | + ColorJitter(0.2) + RandomErasing(0.25) | 2.279 | `TBD` | - | - | - | 待运行 |
-| E2b | 成员 B | + Mixup (0.4, 消融/欠拟合边界验证) | 2.279 | `TBD` | - | - | - | 待运行 |
+| **E2a** | 成员 B | + ColorJitter(0.2) + RandomErasing(0.25) | 2.279 | `c80007bbad` | **55.844** | **78.850** | **+1.374** | `outputs/E2a/best.pth` |
+| **E2b** | 成员 B | + Mixup (0.4, 消融/欠拟合边界验证) | 2.279 | `841a6787d7` | **54.578** | **78.146** | **+0.108** | `outputs/E2b/best.pth` |
 | E3a | 成员 C | + ResNet-50 Logits KD (T=4, α=0.5) | 2.279 | `TBD` | - | - | - | 待运行 |
 | E3b | 成员 C | + KD 温度消融 (T=1, α=0.5) | 2.279 | `TBD` | - | - | - | 待运行 |
 | E4a | 成员 D | + Label Smoothing (0.1, 方向 B) | 2.279 | `TBD` | - | - | - | 待运行 |
