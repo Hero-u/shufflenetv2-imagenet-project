@@ -1,16 +1,36 @@
-# `docs/` 协作规范与课程文档模板说明
+# `docs/` 协作规范、专题实验分析与课程文档说明
 
-本目录存放团队协作、Git 流程、交叉复现记录以及最终分析报告/汇报大纲，直接对应课程大作业的“团队协作要求”“最终提交要求”与“期末汇报要求”。
+本目录存放团队协作规范、交叉复现记录、最终报告/PPT 模板，以及各成员在实操与专题消融中沉淀的排坑复盘文档。
 
 ---
 
-## 文件清单与用法
+## 1. 全组核心协作与结题文档
 
-| 文件名 | 用途 | 何时填写 / 使用 |
+| 文件名 | 用途 | 当前状态 |
 | :--- | :--- | :--- |
-| `COLAB_GUIDE.md` | **Google Colab Pro + Google Drive 保姆级实操指南**：从申请 HF Token、逐包打包 `.tar` 存 Drive、在 Colab 跑官方基模 Top-1 校验，到日常训练、断点续训与跨成员复现 | **在 Colab 上操作前必读**，按步骤逐节照做即可 |
-| `GIT_WORKFLOW.md` | 4 人 Git 分支命名（`feat/member-a/b/c/d-*`）、正式训练前必须 commit 防 `-dirty`、PR 互审合入流程 | **项目启动阶段**全体成员必读，整个开发周期严格遵守 |
-| `TEAM_ROLES_AND_CROSS_EVAL.md` | 成员 A/B/C/D 角色认领表、4 人闭环交叉复现互验记录表（B 验 A / D 验 B / C 验 D / A 验 C）、成员 D 数据核验清单与协作反思模板 | 1. 开会认领分工时填表 1；<br>2. 实验跑完做完交叉 `eval.py` 后填表 2；<br>3. 成员 D 逐项勾选核验清单；<br>4. 结题前填写第 4 节协作反思 |
-| `REPORT_OUTLINE.md` | 对应任务书 7.3 的 8 段式结果分析报告大纲 + 对应第 8 节的 10 分钟汇报 PPT 分页与时间分配（成员 D 主讲，严格 ≤ 9.5 min） | **结题写报告与做 PPT 阶段**按大纲逐节填入真实实验数据与 `scripts/plot_results.py` 生成的图表 |
+| `COLAB_GUIDE.md` | **Google Colab Pro + Google Drive 保姆级实操指南**：HF Token 申请、逐片打包 `.tar` 存 Drive、官方校验与日常训练/续训 | 已完成 |
+| `GIT_WORKFLOW.md` | 4 人 Git 分支命名（`feat/member-a/b/c/d-*`）、正式训练前 commit 防 `-dirty`、PR 互审合入流程 | 已完成 |
+| `TEAM_ROLES_AND_CROSS_EVAL.md` | 成员 A/B/C/D 角色认领表、自机复评记录、4 人闭环跨成员 `eval.py` 互验表、成员 D 核验清单与协作反思 | 已汇总 10 组实验，待补跨成员异机复测值 |
+| `REPORT_OUTLINE.md` | 对应任务书 7.3 的完整 8 段式结果分析报告 + 对应第 8 节的 10 分钟汇报 PPT 分页方案（成员 D 主讲，≤ 9.5 min） | **已填入全部 10 组实测数据与三组负结果机理分析** |
 
-> 根目录下的 [PROJECT_PLAN.md](../PROJECT_PLAN.md) 为团队立项与总体执行蓝图，配合本目录三份文档一起使用。
+---
+
+## 2. 成员 C（方向 C · 知识蒸馏）专题实验文档
+
+| 文件名 | 用途 |
+| :--- | :--- |
+| `member_c_results.md` | `E3a (T=4)` 与 `E3b (T=1)` 的训练明细、50k 本地 `eval.py` 复评结果、参数量与第 59 轮续跑记录 |
+| `member_c_temperature_followup.md` | 可选温度探索 `E3c (T=2)` 专题报告，与 `E3a/E3b` 共同验证 `T=1 >> T=2 ≈ T=4` 的温度效应 |
+
+---
+
+## 3. 成员 D（方向 B · 本地 Windows RTX 3060L）工程复盘与实操记录
+
+| 文件名 | 用途 |
+| :--- | :--- |
+| `E4B_CONFIG_REVIEW.md` | `E4b (+Dropout 0.2)` 跑前配置审读、实现核查（`model.fc` 包装差异）与 Train–Val Gap 预期分析 |
+| `E4A_INTERRUPTION_POSTMORTEM.md` | `E4a` 训练期间遭遇 Windows Update 强制重启（事件日志 `Event 1074`）的完整根因复盘与防误覆盖续训方案 |
+| `MEMBER_D_FULL_WORKFLOW.md` / `MEMBER_D_QUICKSTART.md` | 成员 D 本地 Windows 环境配置、Google Drive 数据下载、解压与训练完整步骤 |
+| `LOCAL_ENV_SETUP.md` / `MANUAL_DATASET_DOWNLOAD.md` / `WHY_DRIVE_BLOCKED.md` / `DATASET_READY_AND_TRAIN.md` / `START_TRAINING_STEPS.md` | 本地环境搭建、国内网络访问 Google Drive 排障、数据集就绪校验（本地官方 Sanity Check `69.358%`）与训练启动记录 |
+
+> 根目录下的 [PROJECT_PLAN.md](../PROJECT_PLAN.md) 为团队立项与总体执行蓝图，配合本目录文档共同构成完整项目交付件。
