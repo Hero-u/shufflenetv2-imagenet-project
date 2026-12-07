@@ -184,8 +184,8 @@ python scripts/plot_results.py \
 | **E1b** | 成员 A | + ECA (Stages 2–4, 消融) | 2.279 | `ff2ea4da2a` | **53.732** | **77.388** | **-0.738** | `outputs/E1b/best.pth` |
 | **E2a** | 成员 B | + ColorJitter(0.2) + RandomErasing(0.25) | 2.279 | `c80007bbad` | **55.844** | **78.850** | **+1.374** | `outputs/E2a/best.pth` |
 | **E2b** | 成员 B | + Mixup (0.4, 消融/欠拟合边界验证) | 2.279 | `841a6787d7` | **54.578** | **78.146** | **+0.108** | `outputs/E2b/best.pth` |
-| E3a | 成员 C | + ResNet-50 Logits KD (T=4, α=0.5) | 2.279 | `TBD` | - | - | - | 待运行 |
-| E3b | 成员 C | + KD 温度消融 (T=1, α=0.5) | 2.279 | `TBD` | - | - | - | 待运行 |
+| **E3a** | 成员 C | + ResNet-50 Logits KD (T=4, α=0.5) | 2.279 | `841a6787d7` | **54.532** | **79.010** | **+0.062** | [outputs/E3a/best.pth](outputs/E3a/best.pth) |
+| **E3b** | 成员 C | + KD 温度消融 (T=1, α=0.5) | 2.279 | `841a6787d7` | **56.598** | **80.084** | **+2.128** | [outputs/E3b/best.pth](outputs/E3b/best.pth) |
 | E4a | 成员 D | + Label Smoothing (0.1, 方向 B) | 2.279 | `TBD` | - | - | - | 待运行 |
 | E4b (可选) | 成员 D | + Classifier Dropout (0.2, 消融) | 2.279 | `TBD` | - | - | - | 可选 |
 | E5 (可选) | 全组集成 | 四方向正向组合 | 2.619 | `TBD` | - | - | - | 待运行 |
