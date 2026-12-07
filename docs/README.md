@@ -11,7 +11,7 @@
 | `COLAB_GUIDE.md` | **Google Colab Pro + Google Drive 保姆级实操指南**：HF Token 申请、逐片打包 `.tar` 存 Drive、官方校验与日常训练/续训 | 已完成 |
 | `GIT_WORKFLOW.md` | 4 人 Git 分支命名（`feat/member-a/b/c/d-*`）、正式训练前 commit 防 `-dirty`、PR 互审合入流程 | 已完成 |
 | `TEAM_ROLES_AND_CROSS_EVAL.md` | 成员 A/B/C/D 角色认领表、自机复评记录、4 人闭环跨成员 `eval.py` 互验表、成员 D 核验清单与协作反思 | 已汇总 10 组实验，待补跨成员异机复测值 |
-| `REPORT_OUTLINE.md` | 对应任务书 7.3 的完整 8 段式结果分析报告 + 对应第 8 节的 10 分钟汇报 PPT 分页方案（成员 D 主讲，≤ 9.5 min） | **已填入全部 10 组实测数据与三组负结果机理分析** |
+| `REPORT_OUTLINE.md` | 对应任务书 7.3 的完整 8 段式结果分析报告 + 对应第 8 节的 10 分钟 **4 人分段接力汇报** PPT 分页方案（总计 ≤ 9.5 min） | **已填入全部 10 组实测数据、A/B/C/D 一一对应说明与三组负结果机理分析** |
 
 ---
 
@@ -24,7 +24,7 @@
 
 ---
 
-## 3. 成员 D（方向 B · 本地 Windows RTX 3060L）工程复盘与实操记录
+## 3. 成员 D（方向 D · 本地 Windows RTX 3060L）工程复盘与实操记录
 
 | 文件名 | 用途 |
 | :--- | :--- |

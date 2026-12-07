@@ -3,7 +3,7 @@
 Baseline Source:
   torchvision.models.shufflenet_v2_x1_0 (BSD-3-Clause License).
 
-Controlled Modifications (Direction D - Member A):
+Controlled Modifications (Direction A - Member A):
   Wraps InvertedResidual blocks in selected stages (stage2 / stage3 / stage4) with
   SEBlock or ECABlock right after channel_shuffle, preserving exact baseline topology
   when attention_type == "none".

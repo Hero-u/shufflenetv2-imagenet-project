@@ -5,7 +5,7 @@
 - **代码仓库**：`https://github.com/Hero-u/shufflenetv2-imagenet-project.git`
 - **模型选型**：`ShuffleNetV2 x1.0`（2.28M 参数，0.146 GFLOPs）
 - **数据协议**：ImageNet-1K **20% 分层训练子集**（固定 `seed=42`，每类 256 张，共 256,000 张）+ **完整 50,000 张验证集**，统一 224×224 标准分辨率
-- **团队主线**：4 人小组分别负责任务书 A / B / C / D 四个正交改进方向——成员 A（`Hero-u`，方向 D：SE/ECA 注意力，已完成）、成员 B（`Milan`，方向 A：ColorJitter/RandomErasing vs Mixup 增强消融，已完成）、成员 C（`birdCN`，方向 C：ResNet-50 Logits 知识蒸馏与 `T=1/2/4` 温度消融，已完成）、成员 D（`HHH-321`，方向 B：Label Smoothing / Classifier Dropout 损失正则 + 数据核验、实验报告统稿与 10 分钟 PPT 主讲，已完成）
+- **团队主线**：4 人小组覆盖课题任务书全部四类正交改进方向，并按成员顺序统一编号为 **方向 A / B / C / D（与成员 A / B / C / D 一一对应）**——**成员 A**（`Hero-u`，**方向 A**：SE/ECA 特征表达与通道注意力，已完成）、**成员 B**（`Milan`，**方向 B**：ColorJitter/RandomErasing vs Mixup 数据增强消融，已完成）、**成员 C**（`birdCN`，**方向 C**：ResNet-50 Logits 知识蒸馏与 `T=1/2/4` 温度消融，已完成）、**成员 D**（`HHH-321`，**方向 D**：Label Smoothing / Classifier Dropout 损失与正则化 + 全组数据核验、报告统稿与 PPT 排版汇总，已完成）；期末 10 分钟汇报采用 **4 人分段接力汇报**（每人主讲各自方向与对应环节，总时长严控 ≤ 9.5 分钟）。
 
 > 团队完整规划与角色认领说明请参阅 [PROJECT_PLAN.md](./PROJECT_PLAN.md)；数据集与线下/网盘切片管理规范请参阅 [dataset/README.md](./dataset/README.md)；Google Colab Pro 保姆级实操教程请参阅 [docs/COLAB_GUIDE.md](./docs/COLAB_GUIDE.md)。
 
@@ -111,23 +111,23 @@ python scripts/unpack_tar_dataset.py \
 # E0: Baseline（ShuffleNetV2 x1.0 从头训练 60 epoch，分段验证 + channels_last，已完成）
 python train.py --config configs/e0_baseline.yaml --data-dir /content/imagenet_data --output-dir ./outputs
 
-# 成员 A：方向 D（通道注意力与消融，已完成）
+# 成员 A：方向 A（特征表达与通道注意力，已完成）
 python train.py --config configs/e1a_se_all.yaml --data-dir /content/imagenet_data --output-dir ./outputs
 python train.py --config configs/e1b_eca_ablation.yaml --data-dir /content/imagenet_data --output-dir ./outputs
 # 可选位置消融：仅 Stage 4 加 SE
 python train.py --config configs/e1c_se_stage4_ablation.yaml --data-dir /content/imagenet_data --output-dir ./outputs
 
-# 成员 B：方向 A（数据增强对比与消融）
+# 成员 B：方向 B（数据增强对比与消融，已完成）
 python train.py --config configs/e2a_aug_color_erase.yaml --data-dir /content/imagenet_data --output-dir ./outputs
 python train.py --config configs/e2b_mixup_ablation.yaml --data-dir /content/imagenet_data --output-dir ./outputs
 
-# 成员 C：方向 C（ResNet-50 知识蒸馏与温度消融）
+# 成员 C：方向 C（ResNet-50 知识蒸馏与温度消融，已完成）
 python train.py --config configs/e3a_kd_resnet50.yaml --data-dir dataset/unpacked --output-dir ./outputs
 python train.py --config configs/e3b_kd_temp1_ablation.yaml --data-dir dataset/unpacked --output-dir ./outputs
+python train.py --config configs/e3c_kd_temp2_exploratory.yaml --data-dir dataset/unpacked --output-dir ./outputs
 
-# 成员 D：方向 B（损失函数与正则化 + 数据核验 / 报告统稿 / PPT 主讲）
+# 成员 D：方向 D（损失函数与正则化 + 数据核验 / 报告统稿 / PPT 排版，已完成）
 python train.py --config configs/e4a_label_smoothing.yaml --data-dir /content/imagenet_data --output-dir ./outputs
-# 可选消融：Classifier Dropout
 python train.py --config configs/e4b_dropout_ablation.yaml --data-dir /content/imagenet_data --output-dir ./outputs
 
 # 可选收尾：四方向正向组合集成

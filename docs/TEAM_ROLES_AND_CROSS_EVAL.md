@@ -8,10 +8,10 @@
 
 | 角色 | GitHub 账号（请补真实姓名/学号） | 实际使用设备 | 负责的改进方向与额外统筹职责 | 已完成实验编号 | Git 分支与正式 Commit | 产出权重与日志路径 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **成员 A** | `Hero-u`（待补姓名/学号） | Google Colab Pro（NVIDIA L4） | **方向 D（结构注意力）**：SE / ECA 注意力与通道置换机理消融；前期仓库搭建、数据打包存 Drive、官方校验、分支合入 | **E0, E1a, E1b**（3 组已完成） | `main` & `feat/member-a-attention` / `ff2ea4da2a` | `outputs/E0..E1b/best.pth` 及对应日志 |
-| **成员 B** | `Milan`（待补姓名/学号） | Kaggle（2×Tesla T4） | **方向 A（数据增强）**：温和视觉增强 `ColorJitter + RandomErasing` vs 强混合 `Mixup(α=0.4)` 欠拟合边界消融 | **E2a, E2b**（2 组已完成，PR #2 已合入） | `feat/member-b-augmentation` / `c80007bbad`, `841a6787d7` | `outputs/E2a..E2b/best.pth` 及对应日志 |
-| **成员 C** | `birdCN`（待补姓名/学号） | 本地 NVIDIA GeForce RTX 5070 Ti | **方向 C（知识蒸馏）**：冻结预训练 ResNet-50 (`IMAGENET1K_V2`) Logits 蒸馏与 `T=4/2/1` 完整温度曲线消融，撰写专题分析并完成本地复评 | **E3a, E3b, E3c**（3 组已完成，已合入 `main`） | `feat/member-c-kd` / `841a6787d7`, `701c76e6b4` | `outputs/E3a..E3c/best.pth`、`docs/member_c_*.md` |
-| **成员 D** | `HHH-321`（待补姓名/学号） | 本地 NVIDIA GeForce RTX 3060 Laptop (6GB) | **方向 B（损失与正则化）+ 数据核验 + 报告统稿 + PPT 主讲**：完成 `Label Smoothing` 与 `Classifier Dropout` 消融（实测 `bs=128*`）、本地官方校验、修复 `train.py` 生效超参落盘；负责终版数据核验、统稿报告与 10 分钟 PPT 主讲 | **E4a, E4b**（2 组已完成，PR #3 已合入；可选 `E0b`） | `feat/member-d-reg-report` / `e73704ce0b`, `9fc8b4e69c` | `outputs/E4a..E4b/best.pth`、`eval_best.json`、`sanity_check.json` |
+| **成员 A** | `Hero-u`（待补姓名/学号） | Google Colab Pro（NVIDIA L4） | **方向 A（特征表达与通道注意力）**：SE / ECA 注意力与通道置换机理消融；前期仓库搭建、数据打包存 Drive、官方校验、分支合入；**PPT 第 1 段汇报（2.5 min）** | **E0, E1a, E1b**（3 组已完成） | `main` & `feat/member-a-attention` / `ff2ea4da2a` | `outputs/E0..E1b/best.pth` 及对应日志 |
+| **成员 B** | `Milan`（待补姓名/学号） | Kaggle（2×Tesla T4） | **方向 B（数据增强策略）**：温和视觉增强 `ColorJitter + RandomErasing` vs 强混合 `Mixup(α=0.4)` 欠拟合边界消融；**PPT 第 2 段汇报（2.0 min）** | **E2a, E2b**（2 组已完成，PR #2 已合入） | `feat/member-b-augmentation` / `c80007bbad`, `841a6787d7` | `outputs/E2a..E2b/best.pth` 及对应日志 |
+| **成员 C** | `birdCN`（待补姓名/学号） | 本地 NVIDIA GeForce RTX 5070 Ti | **方向 C（知识蒸馏迁移）**：冻结预训练 ResNet-50 (`IMAGENET1K_V2`) Logits 蒸馏与 `T=4/2/1` 完整温度曲线消融，撰写专题分析并完成本地复评；**PPT 第 3 段汇报（2.5 min）** | **E3a, E3b, E3c**（3 组已完成，已合入 `main`） | `feat/member-c-kd` / `841a6787d7`, `701c76e6b4` | `outputs/E3a..E3c/best.pth`、`docs/member_c_*.md` |
+| **成员 D** | `HHH-321`（待补姓名/学号） | 本地 NVIDIA GeForce RTX 3060 Laptop (6GB) | **方向 D（损失与正则化）+ 数据核验 + 报告统稿 + PPT 排版**：完成 `Label Smoothing` 与 `Classifier Dropout` 消融（实测 `bs=128*`）、本地官方校验、修复 `train.py` 生效超参落盘；负责终版数据核验、统稿报告与整套 PPT 视觉排版；**PPT 第 4 段汇报（2.5 min）** | **E4a, E4b**（2 组已完成，PR #3 已合入；可选 `E0b`） | `feat/member-d-reg-report` / `e73704ce0b`, `9fc8b4e69c` | `outputs/E4a..E4b/best.pth`、`eval_best.json`、`sanity_check.json` |
 
 ---
 
@@ -56,7 +56,7 @@
 - [x] 在全部 4 位成员分支合入 `main` 后重新运行 `python scripts/plot_results.py`，确认 `figures/` 下 5 张图已刷新为全部 10 组实验且零遮挡、标签直观；
 - [ ] 补全第 1 节真实姓名/学号与第 2.2 节 4 人异机跨成员 `eval.py` 互验实测值（注意使用干净工作区避免 `-dirty`）；
 - [ ] 请成员 B 核实 `E2a` 在 Kaggle 第 31 轮跨会话续训时 `train_loss` 下探与 `epoch_sec` 提速的具体操作记录；
-- [ ] 成员 D 统稿最终实验报告与 10 分钟汇报 PPT，提前掐表排练确保 ≤ 9.5 分钟。
+- [ ] 成员 D 统稿最终实验报告并统一整套 PPT 视觉排版，4 位成员按分段接力方案（2.5 + 2.0 + 2.5 + 2.5 = 9.5 min）提前合练掐表确保不超时。
 
 ---
 
