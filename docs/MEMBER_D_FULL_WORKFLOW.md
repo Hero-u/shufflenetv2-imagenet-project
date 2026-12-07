@@ -6,7 +6,7 @@
   https://drive.google.com/drive/folders/1a2GLmt2fgM1EmXQluAS7j8zhxCROpxWP?usp=sharing
 - 代码仓库（GitHub）：https://github.com/Hero-u/shufflenetv2-imagenet-project
 - 你的分支：`feat/member-d-reg-report`
-- 你负责：方向 B（Label Smoothing 损失正则）+ 数据核验 + 报告统稿 + PPT 主讲
+- 你负责：方向 D（Label Smoothing / Dropout 损失正则）+ 数据核验 + 报告统稿 + PPT 排版汇总与第 4 段汇报
 
 ---
 

@@ -8,17 +8,19 @@
 
 | 配置文件 | 实验编号 | 负责角色 | 相对 E0 的唯一受控改动 | 角色定位 |
 | :--- | :---: | :---: | :--- | :--- |
-| `e0_baseline.yaml` | **E0** | 全组共享（成员 A 已完成） | 无（标准 `ShuffleNetV2 x1.0` 从头训练） | 唯一对照基线（已完成：`54.470%`） |
-| `e1a_se_all.yaml` | **E1a** | 成员 A（方向 D） | 在 `stage2/3/4` 每个块后加入 SE 通道注意力（`reduction=8`） | 方向 D 主改进（已完成：`55.482%`，+1.012%） |
-| `e1b_eca_ablation.yaml` | **E1b** | 成员 A（方向 D） | 将 SE 替换为无降维 1D 卷积 ECA（全网仅增 72 参数） | 方向 D 消融 / 诚实负结果（已完成：`53.732%`，-0.738%） |
-| `e1c_se_stage4_ablation.yaml` | **E1c** | 成员 A（方向 D） | 仅在高层语义 `stage4` 加入 SE 注意力 | 方向 D 插入位置消融（可选） |
-| `e2a_aug_color_erase.yaml` | **E2a** | 成员 B（方向 A） | 加入温和视觉增强 `ColorJitter(0.2) + RandomErasing(0.25)` | 方向 A 数据增强主改进（必做） |
-| `e2b_mixup_ablation.yaml` | **E2b** | 成员 B（方向 A） | 加入强样本混合 `Mixup(alpha=0.4)` | 方向 A 消融 / 轻量模型欠拟合边界验证（必做） |
-| `e3a_kd_resnet50.yaml` | **E3a** | 成员 C（方向 C） | 冻结预训练 ResNet-50 教师 Logits 蒸馏（`T=4.0, alpha=0.5`） | 方向 C 主改进，推理零开销（必做） |
-| `e3b_kd_temp1_ablation.yaml` | **E3b** | 成员 C（方向 C） | 去除温度平滑（`T=1.0, alpha=0.5`） | 方向 C 温度暗知识消融（必做） |
-| `e4a_label_smoothing.yaml` | **E4a** | 成员 D（方向 B） | 交叉熵引入 `Label Smoothing(epsilon=0.1)` | 方向 B 损失正则主改进（必做，轻量零开销） |
-| `e4b_dropout_ablation.yaml` | **E4b** | 成员 D（方向 B） | 分类头前加入 `Dropout(p=0.2)` | 方向 B 正则消融（可选） |
-| `e5_combined_best.yaml` | **E5** | 全组集成（可选） | 叠加各方向验证有效的正向改动（跑前关闭无效项） | 正向组合收尾实验（视算力可选） |
+| `e0_baseline.yaml` | **E0** | 全组共享（成员 A 已完成） | 无（标准 `ShuffleNetV2 x1.0` 从头训练，`bs=256`） | 唯一对照基线（已完成：`54.470%`） |
+| `e0b_baseline_b128.yaml` | **E0b** | 成员 D（受控对照） | 仅将 `batch_size` 从 256 改为 128（`lr=0.2`） | 消除 `E4a/E4b` 与 `E0` 对比时的 `batch_size` 混淆项（可选补跑） |
+| `e1a_se_all.yaml` | **E1a** | 成员 A（方向 A） | 在 `stage2/3/4` 每个块后加入 SE 通道注意力（`reduction=8`） | 方向 A 主改进（已完成：`55.482%`，+1.012%） |
+| `e1b_eca_ablation.yaml` | **E1b** | 成员 A（方向 A） | 将 SE 替换为无降维 1D 卷积 ECA（全网仅增 72 参数） | 方向 A 消融 / 诚实负结果（已完成：`53.732%`，-0.738%） |
+| `e1c_se_stage4_ablation.yaml` | **E1c** | 成员 A（方向 A） | 仅在高层语义 `stage4` 加入 SE 注意力 | 方向 A 插入位置消融（可选） |
+| `e2a_aug_color_erase.yaml` | **E2a** | 成员 B（方向 B） | 加入温和视觉增强 `ColorJitter(0.2) + RandomErasing(0.25)` | 方向 B 数据增强主改进（已完成：`55.844%`，+1.374%） |
+| `e2b_mixup_ablation.yaml` | **E2b** | 成员 B（方向 B） | 加入强样本混合 `Mixup(alpha=0.4)` | 方向 B 消融 / 欠拟合边界（已完成：`54.578%`，+0.108%） |
+| `e3a_kd_resnet50.yaml` | **E3a** | 成员 C（方向 C） | 冻结预训练 ResNet-50 教师 Logits 蒸馏（`T=4.0, alpha=0.5`） | 方向 C 主改进，推理零开销（已完成：`54.532%`，+0.062%） |
+| `e3b_kd_temp1_ablation.yaml` | **E3b** | 成员 C（方向 C） | 去除温度平滑（`T=1.0, alpha=0.5`） | 方向 C 温度消融 / 全场最佳（已完成：`56.598%`，+2.128% 🏆） |
+| `e3c_kd_temp2_exploratory.yaml` | **E3c** | 成员 C（方向 C） | 仅将蒸馏温度设为 `T=2.0, alpha=0.5` | 方向 C 温度曲线补充探索（已完成：`54.510%`，+0.040%） |
+| `e4a_label_smoothing.yaml` | **E4a** | 成员 D（方向 D） | 交叉熵引入 `Label Smoothing(epsilon=0.1)` | 方向 D 损失正则主改进（已完成：`56.210%`，`bs=128*`） |
+| `e4b_dropout_ablation.yaml` | **E4b** | 成员 D（方向 D） | 分类头前加入 `Dropout(p=0.2)` | 方向 D 特征正则消融（已完成：`55.748%`，`bs=128*`，Val Loss 1.934 最低） |
+| `e5_combined_best.yaml` | **E5** | 全组集成（可选） | 叠加四方向验证有效的正向改动（跑前关闭无效项，KD 建议用 `T=1.0`） | 正向组合收尾实验（视算力可选） |
 
 ---
 

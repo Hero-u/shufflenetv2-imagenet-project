@@ -52,7 +52,7 @@ git push
 
 | 实验 | 配置 | 说明 |
 |------|------|------|
-| E4a | `configs/e4a_label_smoothing.yaml` | Label Smoothing (epsilon=0.1)，方向 B 主实验 |
+| E4a | `configs/e4a_label_smoothing.yaml` | Label Smoothing (epsilon=0.1)，方向 D 主实验 |
 | E4b | `configs/e4b_dropout_ablation.yaml` | Classifier Dropout (p=0.2)，可选消融 |
 
 **铁律**：从随机初始化（from scratch, `seed=42`）跑满 60 epoch，**禁止**加载 `E0/best.pth` 微调。

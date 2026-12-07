@@ -1,4 +1,4 @@
-"""Lightweight channel attention modules for Member A (Direction D).
+"""Lightweight channel attention modules for Member A (Direction A).
 
 Implements:
   - SEBlock: Squeeze-and-Excitation (Hu et al., CVPR 2018)

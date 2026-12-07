@@ -1,6 +1,6 @@
 # `src/models/` 模型架构与通道注意力模块说明
 
-本目录基于 PyTorch 官方 `torchvision.models.shufflenet_v2_x1_0`（BSD-3-Clause License），以无侵入组合包装的方式实现成员 A（方向 D：特征表达与通道注意力）的受控结构改动与消融。
+本目录基于 PyTorch 官方 `torchvision.models.shufflenet_v2_x1_0`（BSD-3-Clause License），以无侵入组合包装的方式实现成员 A（方向 A：特征表达与通道注意力）的受控结构改动与消融。
 
 ---
 

@@ -2,7 +2,7 @@ experiment:
   id: E4a
   member: "成员 D"
   name: "ShuffleNetV2 x1.0 + Label Smoothing (0.1)"
-  change_description: "成员 D（方向 B 损失与正则化）：仅在交叉熵中引入 Label Smoothing (epsilon=0.1) 缓解 20% 子集过拟合，其余与 E0 完全一致"
+  change_description: "成员 D（方向 D 损失与正则化）：仅在交叉熵中引入 Label Smoothing (epsilon=0.1) 缓解 20% 子集过拟合，其余与 E0 完全一致"
 
 model:
   arch: shufflenet_v2_x1_0

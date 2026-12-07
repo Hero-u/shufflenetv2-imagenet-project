@@ -2,7 +2,7 @@ experiment:
   id: E4b
   member: "成员 D"
   name: "ShuffleNetV2 x1.0 + Classifier Dropout (0.2, 可选消融)"
-  change_description: "成员 D（方向 B 可选消融）：仅在分类头前引入 Dropout(p=0.2) 对比 Label Smoothing 正则效果，其余与 E0 完全一致"
+  change_description: "成员 D（方向 D 可选消融）：仅在分类头前引入 Dropout(p=0.2) 对比 Label Smoothing 正则效果，其余与 E0 完全一致"
 
 model:
   arch: shufflenet_v2_x1_0

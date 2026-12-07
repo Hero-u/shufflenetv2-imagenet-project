@@ -2,8 +2,9 @@
 
 Covers:
   - Baseline: Standard CrossEntropyLoss
-  - Member B (Direction A/B): Label Smoothing & Mixup
+  - Member B (Direction B): Mixup
   - Member C (Direction C): Logits Knowledge Distillation (frozen pretrained ResNet-50 teacher)
+  - Member D (Direction D): Label Smoothing
 """
 
 from __future__ import annotations
