@@ -5,7 +5,7 @@
 - **代码仓库**：`https://github.com/Hero-u/shufflenetv2-imagenet-project.git`
 - **模型选型**：`ShuffleNetV2 x1.0`（2.28M 参数，0.146 GFLOPs）
 - **数据协议**：ImageNet-1K **20% 分层训练子集**（固定 `seed=42`，每类 256 张，共 256,000 张）+ **完整 50,000 张验证集**，统一 224×224 标准分辨率
-- **团队主线**：4 人小组覆盖课题任务书全部四类正交改进方向，并按成员顺序统一编号为 **方向 A / B / C / D（与成员 A / B / C / D 一一对应）**——**成员 A**（`Hero-u`，**方向 A**：SE/ECA 特征表达与通道注意力，已完成）、**成员 B**（`Milan`，**方向 B**：ColorJitter/RandomErasing vs Mixup 数据增强消融，已完成）、**成员 C**（`birdCN`，**方向 C**：ResNet-50 Logits 知识蒸馏与 `T=1/2/4` 温度消融，已完成）、**成员 D**（`HHH-321`，**方向 D**：Label Smoothing / Classifier Dropout 损失与正则化 + 全组数据核验、报告统稿与 PPT 排版汇总，已完成）；期末 10 分钟汇报采用 **4 人分段接力汇报**（每人主讲各自方向与对应环节，总时长严控 ≤ 9.5 分钟）。
+- **团队主线**：4 人小组覆盖课题任务书全部四类正交改进方向，并按成员顺序统一编号为 **方向 A / B / C / D（与成员 A / B / C / D 一一对应）**——**成员 A · 刘豪杰**（`Hero-u`，**方向 A**：SE/ECA 特征表达与通道注意力，已完成）、**成员 B · 彭伟鑫**（`Milan`，**方向 B**：ColorJitter/RandomErasing vs Mixup 数据增强消融，已完成）、**成员 C · 王振宇**（`birdCN`，**方向 C**：ResNet-50 Logits 知识蒸馏与 `T=1/2/4` 温度消融，已完成）、**成员 D · 张鑫炜**（`HHH-321`，**方向 D**：Label Smoothing / Classifier Dropout 损失与正则化 + 全组数据核验、报告统稿与 PPT 排版汇总，已完成）；期末 10 分钟汇报采用 **4 人分段接力汇报**（每人至少 2 页，总时长严控 ≤ 9.5 分钟）。
 
 > 团队完整规划与角色认领说明请参阅 [PROJECT_PLAN.md](./PROJECT_PLAN.md)；数据集与线下/网盘切片管理规范请参阅 [dataset/README.md](./dataset/README.md)；Google Colab Pro 保姆级实操教程请参阅 [docs/COLAB_GUIDE.md](./docs/COLAB_GUIDE.md)。
 
@@ -180,15 +180,15 @@ python scripts/plot_results.py \
 
 | 实验编号 | 负责成员 | 配置说明 | 参数量 (M) | Commit Hash | Top-1 (%) | Top-5 (%) | 相对 E0 (Top-1) | 权重路径 |
 | :--- | :--- | :--- | :---: | :--- | :---: | :---: | :---: | :--- |
-| **E0** | 全组共享基线（成员 A） | ShuffleNetV2 x1.0 Baseline (`bs=256`) | 2.279 | `ff2ea4da2a` | **54.470** | **77.990** | 基准 | [outputs/E0/best.pth](outputs/E0/best.pth) |
-| **E1a** | 成员 A (`Hero-u`) | + SE (Stages 2–4, `r=8`) | 2.619 | `ff2ea4da2a` | **55.482** | **78.684** | **+1.012** | [outputs/E1a/best.pth](outputs/E1a/best.pth) |
-| **E1b** | 成员 A (`Hero-u`) | + ECA (Stages 2–4, 消融/+72p) | 2.279 | `ff2ea4da2a` | **53.732** | **77.388** | **-0.738** | [outputs/E1b/best.pth](outputs/E1b/best.pth) |
-| **E2a** | 成员 B (`Milan`) | + ColorJitter(0.2) + RandomErasing(0.25) | 2.279 | `c80007bbad` | **55.844** | **78.850** | **+1.374** | [outputs/E2a/best.pth](outputs/E2a/best.pth) |
-| **E2b** | 成员 B (`Milan`) | + Mixup (`α=0.4`, 消融/欠拟合边界) | 2.279 | `841a6787d7` | **54.578** | **78.146** | **+0.108** | [outputs/E2b/best.pth](outputs/E2b/best.pth) |
-| **E3a** | 成员 C (`birdCN`) | + ResNet-50 Logits KD (`T=4, α=0.5`) | 2.279 | `841a6787d7` | **54.532** | **79.010** | **+0.062** | [outputs/E3a/best.pth](outputs/E3a/best.pth) |
-| **E3b** | 成员 C (`birdCN`) | + ResNet-50 Logits KD (`T=1, α=0.5`, 消融) | 2.279 | `841a6787d7` | **56.598** | **80.084** | **+2.128** 🏆 | [outputs/E3b/best.pth](outputs/E3b/best.pth) |
-| **E3c** | 成员 C (`birdCN`) | + ResNet-50 Logits KD (`T=2, α=0.5`, 探索) | 2.279 | `701c76e6b4` | **54.510** | **78.936** | **+0.040** | [outputs/E3c/best.pth](outputs/E3c/best.pth) |
-| **E4a** | 成员 D (`HHH-321`) | + Label Smoothing (`ε=0.1`, `bs=128*`) | 2.279 | `e73704ce0b` | **56.210** | **79.184** | **+1.740*** | [outputs/E4a/best.pth](outputs/E4a/best.pth) |
-| **E4b** | 成员 D (`HHH-321`) | + Classifier Dropout (`p=0.2`, `bs=128*`, 消融) | 2.279 | `9fc8b4e69c` | **55.748** | **79.172** | **+1.278*** | [outputs/E4b/best.pth](outputs/E4b/best.pth) |
-| E0b (可选) | 成员 D (`HHH-321`) | Baseline (`bs=128` 严控对照) | 2.279 | `TBD` | - | - | - | 可选补跑（消除 `bs=128` 混淆） |
+| **E0** | 全组共享基线（成员 A · 刘豪杰） | ShuffleNetV2 x1.0 Baseline (`bs=256`) | 2.279 | `ff2ea4da2a` | **54.470** | **77.990** | 基准 | [outputs/E0/best.pth](outputs/E0/best.pth) |
+| **E1a** | 成员 A · 刘豪杰 (`Hero-u`) | + SE (Stages 2–4, `r=8`) | 2.619 | `ff2ea4da2a` | **55.482** | **78.684** | **+1.012** | [outputs/E1a/best.pth](outputs/E1a/best.pth) |
+| **E1b** | 成员 A · 刘豪杰 (`Hero-u`) | + ECA (Stages 2–4, 消融/+72p) | 2.279 | `ff2ea4da2a` | **53.732** | **77.388** | **-0.738** | [outputs/E1b/best.pth](outputs/E1b/best.pth) |
+| **E2a** | 成员 B · 彭伟鑫 (`Milan`) | + ColorJitter(0.2) + RandomErasing(0.25) | 2.279 | `c80007bbad` | **55.844** | **78.850** | **+1.374** | [outputs/E2a/best.pth](outputs/E2a/best.pth) |
+| **E2b** | 成员 B · 彭伟鑫 (`Milan`) | + Mixup (`α=0.4`, 消融/欠拟合边界) | 2.279 | `841a6787d7` | **54.578** | **78.146** | **+0.108** | [outputs/E2b/best.pth](outputs/E2b/best.pth) |
+| **E3a** | 成员 C · 王振宇 (`birdCN`) | + ResNet-50 Logits KD (`T=4, α=0.5`) | 2.279 | `841a6787d7` | **54.532** | **79.010** | **+0.062** | [outputs/E3a/best.pth](outputs/E3a/best.pth) |
+| **E3b** | 成员 C · 王振宇 (`birdCN`) | + ResNet-50 Logits KD (`T=1, α=0.5`, 消融) | 2.279 | `841a6787d7` | **56.598** | **80.084** | **+2.128** 🏆 | [outputs/E3b/best.pth](outputs/E3b/best.pth) |
+| **E3c** | 成员 C · 王振宇 (`birdCN`) | + ResNet-50 Logits KD (`T=2, α=0.5`, 探索) | 2.279 | `701c76e6b4` | **54.510** | **78.936** | **+0.040** | [outputs/E3c/best.pth](outputs/E3c/best.pth) |
+| **E4a** | 成员 D · 张鑫炜 (`HHH-321`) | + Label Smoothing (`ε=0.1`, `bs=128*`) | 2.279 | `e73704ce0b` | **56.210** | **79.184** | **+1.740*** | [outputs/E4a/best.pth](outputs/E4a/best.pth) |
+| **E4b** | 成员 D · 张鑫炜 (`HHH-321`) | + Classifier Dropout (`p=0.2`, `bs=128*`, 消融) | 2.279 | `9fc8b4e69c` | **55.748** | **79.172** | **+1.278*** | [outputs/E4b/best.pth](outputs/E4b/best.pth) |
+| E0b (可选) | 成员 D · 张鑫炜 (`HHH-321`) | Baseline (`bs=128` 严控对照) | 2.279 | `TBD` | - | - | - | 可选补跑（消除 `bs=128` 混淆） |
 | E5 (可选) | 全组集成 | 四方向正向组合 (`SE + CJ/RE + LS + KD T=1`) | 2.619 | `TBD` | - | - | - | 视算力可选 |

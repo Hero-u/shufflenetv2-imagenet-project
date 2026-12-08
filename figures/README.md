@@ -6,10 +6,10 @@
 
 | 文件名 | 内容说明 | 建议嵌入位置 |
 | :--- | :--- | :--- |
-| `shufflenetv2_accuracy_comparison.png` | 全部 10 组实验 Top-1 / Top-5 柱状对比图（带 Baseline 基准线与相对增减百分比） | 报告 4 节 / PPT P7 全组汇总页（成员 D） |
-| `shufflenetv2_params_vs_top1_tradeoff.png` | 推理参数量 (M) vs Val Top-1 (%) 权衡散点图（突出 2.279M 零推理开销线与 `+SE 2.619M` 权衡） | 报告 5 节 / PPT P5–P6 蒸馏与轻量化权衡页（成员 C） |
-| `shufflenetv2_train_loss_curve.png` | 独立 60 epoch 训练目标损失收敛曲线（图例置右外侧零遮挡） | 报告 6 节 / PPT P4 欠拟合边界页（成员 B） |
-| `shufflenetv2_val_top1_curve.png` | 独立 60 epoch 完整 50k 验证集 Top-1 收敛曲线（图例标注各组最佳 Top-1） | 报告 4–5 节 / PPT P5–P6 蒸馏收敛对比页（成员 C） |
+| `shufflenetv2_accuracy_comparison.png` | 全部 10 组实验 Top-1 / Top-5 柱状对比图（带 Baseline 基准线与相对增减百分比） | 报告 4 节 / PPT P10 全组汇总页（张鑫炜） |
+| `shufflenetv2_params_vs_top1_tradeoff.png` | 推理参数量 (M) vs Val Top-1 (%) 权衡散点图（突出 2.279M 零推理开销线与 `+SE 2.619M` 权衡） | 报告 5 节 / PPT P8 轻量化权衡页（王振宇） |
+| `shufflenetv2_train_loss_curve.png` | 独立 60 epoch 训练目标损失收敛曲线（图例置右外侧零遮挡） | 报告 6 节 / PPT P6 欠拟合边界参考（彭伟鑫） |
+| `shufflenetv2_val_top1_curve.png` | 独立 60 epoch 完整 50k 验证集 Top-1 收敛曲线（图例标注各组最佳 Top-1） | 报告 4–5 节 / PPT 消融对比参考 |
 | `shufflenetv2_train_val_curves_combined.png` | Train Loss + Val Top-1 双联收敛对比总图（实线=主方案 / 虚线=消融） | 报告 4 节总览 / PPT 附录或机理对比 |
 
 ## 2. 专题子目录
