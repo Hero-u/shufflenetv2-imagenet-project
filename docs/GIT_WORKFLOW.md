@@ -32,10 +32,10 @@ git push origin main
 
 - **共享基线 `E0`（全组只跑 1 遍，成员 A 已完成）**：直接基于干净 `main` 分支启动训练，结果已合入 `main`。
 - **四位成员的改进实验（方向 A/B/C/D 与成员 A/B/C/D 一一对应，必须独立切分支，禁止多人直接向 `main` 强推）**：
-  - 成员 A（方向 A · 结构注意力，已完成）：`git checkout -b feat/member-a-attention`
-  - 成员 B（方向 B · 数据增强，已完成）：`git checkout -b feat/member-b-augmentation`
-  - 成员 C（方向 C · 知识蒸馏，已完成）：`git checkout -b feat/member-c-kd`
-  - 成员 D（方向 D · 损失正则 + 报告统稿与 PPT 排版，已完成）：`git checkout -b feat/member-d-reg-report`
+  - 成员 A · 刘豪杰（`Hero-u`，方向 A · 结构注意力，已完成）：`git checkout -b feat/member-a-attention`
+  - 成员 B · 彭伟鑫（`Milan`，方向 B · 数据增强，已完成）：`git checkout -b feat/member-b-augmentation`
+  - 成员 C · 王振宇（`birdCN`，方向 C · 知识蒸馏，已完成）：`git checkout -b feat/member-c-kd`
+  - 成员 D · 张鑫炜（`HHH-321`，方向 D · 损失正则 + 报告统稿与 PPT 排版，已完成）：`git checkout -b feat/member-d-reg-report`
 - **接力训练原则**：组员切出自己的分支后，直接基于 `main` 的统一 60 epoch 配方**从随机初始化（from scratch）**启动对应 YAML 实验，**绝不加载 `E0/best.pth` 继续微调**。
 
 ## 3. 正式实验前的黄金法则（防止 `-dirty` Commit）
