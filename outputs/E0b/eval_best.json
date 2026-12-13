@@ -1,0 +1,16 @@
+{
+  "gpu": "NVIDIA GeForce RTX 3060 Laptop GPU",
+  "eval_git_commit": "8d726e9781",
+  "mode": "checkpoint_eval",
+  "ckpt_path": "E:\\outputs\\E0b\\best.pth",
+  "experiment_id": "E0b",
+  "train_git_commit": "7646d59f74",
+  "ckpt_epoch": 60,
+  "ckpt_reported_top1": 55.568,
+  "params_m": 2.2786,
+  "val_loss": 1.97919,
+  "top1": 55.582,
+  "top5": 78.81,
+  "num_samples": 50000,
+  "eval_seconds": 182.73
+}

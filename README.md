@@ -190,5 +190,5 @@ python scripts/plot_results.py \
 | **E3c** | 成员 C (`birdCN`) | + ResNet-50 Logits KD (`T=2, α=0.5`, 探索) | 2.279 | `701c76e6b4` | **54.510** | **78.936** | **+0.040** | [outputs/E3c/best.pth](outputs/E3c/best.pth) |
 | **E4a** | 成员 D (`HHH-321`) | + Label Smoothing (`ε=0.1`, `bs=128*`) | 2.279 | `e73704ce0b` | **56.210** | **79.184** | **+1.740*** | [outputs/E4a/best.pth](outputs/E4a/best.pth) |
 | **E4b** | 成员 D (`HHH-321`) | + Classifier Dropout (`p=0.2`, `bs=128*`, 消融) | 2.279 | `9fc8b4e69c` | **55.748** | **79.172** | **+1.278*** | [outputs/E4b/best.pth](outputs/E4b/best.pth) |
-| E0b (可选) | 成员 D (`HHH-321`) | Baseline (`bs=128` 严控对照) | 2.279 | `TBD` | - | - | - | 可选补跑（消除 `bs=128` 混淆） |
+| **E0b** | 成员 D (`HHH-321`) | Baseline (`bs=128` 严控对照) | 2.279 | `7646d59f74` | **55.568** | **78.808** | **+1.098**（bs 影响） | [outputs/E0b/best.pth](outputs/E0b/best.pth) |
 | E5 (可选) | 全组集成 | 四方向正向组合 (`SE + CJ/RE + LS + KD T=1`) | 2.619 | `TBD` | - | - | - | 视算力可选 |
