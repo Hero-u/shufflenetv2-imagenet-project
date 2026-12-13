@@ -43,7 +43,7 @@
 
 ### 4. `plot_results.py` — 自动生成报告与 PPT 图表（可读标签 + 独立复用命名）
 - **作用**：读取 `records/experiment_log.csv` 与 `outputs/*/history.csv`，自动按规范实验顺序排序，使用直观可读的中英文模型名称作为图例与坐标标签（不再使用裸 `E0/E1a` 编号），自动区分主方案（实线）与消融方案（虚线）、动态防碰撞排布 2.279M 同参数量聚簇标注，并标注 `bs=128*` 诚实脚注，一键输出 5 张高分辨率 PNG 图表：
-  1. `shufflenetv2_accuracy_comparison.png`：全部 10 组实验 Top-1 / Top-5 柱状图与相对 Baseline 增益标注；
+  1. `shufflenetv2_accuracy_comparison.png`：全部 11 组实验 Top-1 / Top-5 柱状图（含 `E0b` 批大小对照与 `E4a/E4b` 相对 `E0b` 净增益标注）；
   2. `shufflenetv2_train_loss_curve.png`：独立 60 epoch Train Loss 收敛曲线（图例置右外侧零遮挡）；
   3. `shufflenetv2_val_top1_curve.png`：独立 60 epoch 完整 50k Val Top-1 收敛曲线（图例标注最佳 Top-1）；
   4. `shufflenetv2_train_val_curves_combined.png`：Train Loss 与 Val Top-1 双联对比总图；

@@ -92,8 +92,8 @@ EXP_COLORS: Dict[str, str] = {
 ABLATION_IDS = {"E1b", "E1c", "E2b", "E3a", "E3c", "E4b", "E0b"}
 
 BS128_FOOTNOTE = (
-    "* 注：Label Smoothing 与 Dropout 在 6GB 显存 RTX 3060 Laptop 上以 batch_size=128 (lr=0.2) 训练；"
-    "其余实验均在全局 batch_size=256 (lr=0.2) 下完成。"
+    "* 注：E0b (55.57%)、LS 与 Dropout 在 RTX 3060L 以 bs=128 (lr=0.2) 严控对照；"
+    "E4a (+0.64%*) / E4b (+0.18%*) 相对 E0b 计算净增，其余相对 E0 (54.47%)。"
 )
 
 
@@ -156,6 +156,8 @@ def plot_bar_comparison(df: pd.DataFrame, out_path: Path) -> None:
     exp_ids = df["实验编号"].astype(str).tolist()
     base_rows = df[df["实验编号"].astype(str).str.upper() == "E0"]
     base_top1 = float(base_rows.iloc[0]["Top-1(%)"]) if not base_rows.empty else None
+    b128_rows = df[df["实验编号"].astype(str).str.upper() == "E0B"]
+    b128_top1 = float(b128_rows.iloc[0]["Top-1(%)"]) if not b128_rows.empty else None
 
     labels = [
         get_bar_label(str(row["实验编号"]), str(row.get("模型/配置", "")))
@@ -199,7 +201,12 @@ def plot_bar_comparison(df: pd.DataFrame, out_path: Path) -> None:
         )
 
     for bar, val, exp_id in zip(bars1, df["Top-1(%)"], exp_ids):
-        if base_top1 is not None and exp_id.upper() != "E0":
+        eid_u = exp_id.upper()
+        if eid_u in {"E4A", "E4B"} and b128_top1 is not None:
+            delta = val - b128_top1
+            delta_txt = f"\n({delta:+.2f}%*)"
+            txt_color = "#15803D" if delta >= 0.5 else ("#B91C1C" if delta < 0 else "#475569")
+        elif base_top1 is not None and eid_u != "E0":
             delta = val - base_top1
             delta_txt = f"\n({delta:+.2f}%)"
             txt_color = "#15803D" if delta >= 0.5 else ("#B91C1C" if delta < 0 else "#475569")
@@ -294,7 +301,7 @@ def plot_params_tradeoff(df: pd.DataFrame, out_path: Path) -> None:
     p_min, p_max = float(df["参数量(M)"].min()), float(df["参数量(M)"].max())
     t_min, t_max = float(df["Top-1(%)"].min()), float(df["Top-1(%)"].max())
 
-    x_left = p_min - 0.27
+    x_left = p_min - 0.31
     x_right = max(p_max + 0.24, p_min + 0.56)
     y_low = t_min - 0.65
     y_high = t_max + 0.70
