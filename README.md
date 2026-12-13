@@ -5,7 +5,7 @@
 - **代码仓库**：`https://github.com/Hero-u/shufflenetv2-imagenet-project.git`
 - **模型选型**：`ShuffleNetV2 x1.0`（2.28M 参数，0.146 GFLOPs）
 - **数据协议**：ImageNet-1K **20% 分层训练子集**（固定 `seed=42`，每类 256 张，共 256,000 张）+ **完整 50,000 张验证集**，统一 224×224 标准分辨率
-- **团队主线**：4 人小组覆盖课题任务书全部四类正交改进方向，并按成员顺序统一编号为 **方向 A / B / C / D（与成员 A / B / C / D 一一对应）**——**成员 A · 刘豪杰**（`Hero-u`，**方向 A**：SE/ECA 特征表达与通道注意力，已完成）、**成员 B · 彭伟鑫**（`Milan`，**方向 B**：ColorJitter/RandomErasing vs Mixup 数据增强消融，已完成）、**成员 C · 王振宇**（`birdCN`，**方向 C**：ResNet-50 Logits 知识蒸馏与 `T=1/2/4` 温度消融，已完成）、**成员 D · 张鑫炜**（`HHH-321`，**方向 D**：Label Smoothing / Classifier Dropout 损失与正则化 + 全组数据核验、报告统稿与 PPT 排版汇总，已完成）；期末 10 分钟汇报采用 **4 人分段接力汇报**（每人至少 2 页，总时长严控 ≤ 9.5 分钟）。
+- **团队主线**：4 人小组覆盖课题任务书全部四类正交改进方向，并按成员顺序统一编号为 **方向 A / B / C / D（与成员 A / B / C / D 一一对应）**——**成员 A · 刘豪杰**（`Hero-u`，**方向 A**：SE/ECA 特征表达与通道注意力 + 期末 10 分钟全程主讲，已完成）、**成员 B · 彭伟鑫**（`Milan`，**方向 B**：ColorJitter/RandomErasing vs Mixup 数据增强消融，已完成）、**成员 C · 王振宇**（`birdCN`，**方向 C**：ResNet-50 Logits 知识蒸馏与 `T=1/2/4` 温度消融，已完成）、**成员 D · 张鑫炜**（`HHH-321`，**方向 D**：Label Smoothing / Classifier Dropout 损失与正则化 + `E0b` 受控对照 + 全组数据核验、报告统稿与 PPT 排版汇总，已完成）；期末 10 分钟汇报由 **成员 A · 刘豪杰单人全程主讲**（总时长严控 ≤ 9.5 分钟，Q&A 环节全组 4 人协同答辩）。
 
 > 团队完整规划与角色认领说明请参阅 [PROJECT_PLAN.md](./PROJECT_PLAN.md)；数据集与线下/网盘切片管理规范请参阅 [dataset/README.md](./dataset/README.md)；Google Colab Pro 保姆级实操教程请参阅 [docs/COLAB_GUIDE.md](./docs/COLAB_GUIDE.md)。
 
