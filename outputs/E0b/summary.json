@@ -1,0 +1,18 @@
+{
+  "experiment_id": "E0b",
+  "member": "成员 D",
+  "name": "ShuffleNetV2 x1.0 Baseline (batch=128 对照)",
+  "change_description": "成员 D 补跑的受控基线：与 E0 完全相同（无注意力、无平滑、无 Dropout、无蒸馏），仅把 batch_size 从 256 改为 128，用于消除 E4a/E4b 与 E0 对比时的 batch size 混淆变量",
+  "seed": 42,
+  "gpu": "NVIDIA GeForce RTX 3060 Laptop GPU",
+  "elapsed_seconds": 77483.5,
+  "train_samples": 256000,
+  "val_samples": 50000,
+  "epochs": 60,
+  "img_size": 224,
+  "params_m": 2.2786,
+  "best_epoch": 60,
+  "best_top1": 55.568,
+  "best_top5": 78.808,
+  "commit": "7646d59f74"
+}
